@@ -1,0 +1,20 @@
+{
+  "name": "asius-cad",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "publish": "bun src/publish.ts",
+    "test": "bun test ./src",
+    "dev": "bun src/publish.ts --dev",
+    "kicad": "bun src/kicad.ts"
+  },
+  "dependencies": {
+    "brepjs": "20.29.0",
+    "brepjs-cad": "0.198.1",
+    "occt-wasm": "5.23.1",
+    "three": "0.182.0"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}
