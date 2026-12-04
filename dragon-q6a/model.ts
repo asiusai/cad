@@ -1,5 +1,5 @@
 export const kind = 'pcb'
-import { init, defineParams } from 'brepjs'
+import { init, defineParams, getSolids, getFaces, getFaceColor, colorFaces } from 'brepjs'
 import { assembly } from '../src/assembly.ts'
 import { importGeometry } from '../src/import.ts'
 import { item } from '../src/bom.ts'
@@ -20,6 +20,23 @@ export default function build(p = params.values) {
   if (!p.factoryComponents) return assembly({ 'dragon-q6a': board })
   using removed = importGeometry(geometry.factoryComponents)
   return assembly({ 'dragon-q6a': board, 'factory-components': removed })
+}
+
+/** The first three solids of the pinned factory snapshot are the two stacked
+ * USB-A connectors and the RJ45 jack, all in the original Dragon board datum. */
+export function withFactoryPorts() {
+  using board = importGeometry(geometry.base)
+  using removed = importGeometry(geometry.factoryComponents)
+  const [lower, upper, ethernet] = getSolids(removed)
+  for (const solid of [lower!, upper!, ethernet!]) {
+    const faces = getFaces(solid)
+    for (const tint of geometry.factoryComponents.colors) {
+      const group = faces.filter(f => getFaceColor(removed, f)?.every((v, i) => v === tint[i]))
+      if (group.length) colorFaces(solid, group, tint as [number, number, number, number])
+    }
+  }
+  return item(assembly({ PCB: board, 'Lower USB-A pair': lower!, 'Upper USB-A pair': upper!, Ethernet: ethernet! }),
+    { id: 'dragon-q6a-stock-ports', name: 'Dragon Q6A with USB-A and Ethernet', project: 'dragon-q6a' })
 }
 
 /** Default populated board in the original assembly datum. */

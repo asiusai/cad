@@ -9,7 +9,7 @@ import screw from '../screw/model.ts'
 import fanConnector from '../molex-51021-0400/model.ts'
 import { mountingScrews } from '../fan-mount/model.ts'
 import * as sketch from './profiles.ts'
-import { component as external_dragon } from "../dragon-q6a/model.ts"
+import { component as external_dragon, withFactoryPorts } from "../dragon-q6a/model.ts"
 import { component as external_panda_rev_a } from "../panda/rev-a/model.ts"
 import { component as external_usb_c_rev_a } from "../usb-c/pcb/rev-a/model.ts"
 import { component as external_ufs } from "../ufs/model.ts"
@@ -18,10 +18,10 @@ await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
 export const nativeParts = ["G00015", "G01477", "G01402", "G01361", "G00002", "G01476", "USBCSpacer", "HeatsinkPandaScrew0", "HeatsinkPandaScrew1", "HeatsinkDragonScrew0", "HeatsinkDragonScrew1", "HeatsinkSpacer1", "HeatsinkSpacer2", "DragonThermalPad"] as const
 
-function construct(selected?: string) {
+function construct(selected?: string, stockPorts = false) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
-  using s1074 = external_dragon("G00015")
+  using s1074 = stockPorts ? withFactoryPorts() : external_dragon("G00015")
   using s1075 = placed(s1074, {"position": [3.8, 0.4417689759006907, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
   using s1076 = external_panda_rev_a("board")
   using s1077 = placed(s1076, {"position": [-2.000000000000001, 0.24176897590069088, 31.215584821160366], "quaternion": [-6.123233995736766e-17, 1.0, 0.0, 0.0]})
@@ -221,12 +221,12 @@ function construct(selected?: string) {
     return assembly({ [selected]: parts[selected as keyof typeof parts] })
   }
   return assembly({
-      Dragon: parts.G00015, Panda: parts.G01477, 'USB-C': parts.G01402, UFS: parts.G01361,
+      Dragon: parts.G00015, Panda: parts.G01477, UFS: parts.G01361,
       'Fan mount': { ...parts.G00002.cadParts, Connector: fittedPlug },
       Heatsink: { Heatsink: parts.G01476, Spacer1: parts.HeatsinkSpacer1, Spacer2: parts.HeatsinkSpacer2,
         PandaScrew1: parts.HeatsinkPandaScrew0, PandaScrew2: parts.HeatsinkPandaScrew1,
         DragonScrew1: parts.HeatsinkDragonScrew0, DragonScrew2: parts.HeatsinkDragonScrew1, 'Thermal pad': parts.DragonThermalPad },
-      'USB-C spacer': item(parts.USBCSpacer, { id: 'usb-c/spacer', name: 'usb-c/spacer', project: 'usb-c/spacer' }),
+      ...(stockPorts ? {} : { 'USB-C': parts.G01402, 'USB-C spacer': item(parts.USBCSpacer, { id: 'usb-c/spacer', name: 'usb-c/spacer', project: 'usb-c/spacer' }) }),
   })
 }
 
@@ -236,3 +236,6 @@ function oriented(selected?: string) {
 }
 export default function build() { return oriented() }
 export function part(name: string) { return oriented(name) }
+
+// The robotics enclosure uses the unrotated v0 mounting datum.
+export function roboticsCompute() { return construct(undefined, true) }
