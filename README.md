@@ -48,7 +48,7 @@ bun run kicad ../kicad/harness-box --update
 
 The development listener uses `127.0.0.1:8890`.
 The public viewer is <https://cad.asius.ai/>.
-The local development viewer is <https://john.tail086968.ts.net:8458/>.
+The local development viewer is <https://john.tail086968.ts.net:8890/>. Pass each private address with `--origin`; repeat it for several.
 The homepage shows cached model images, folder paths, search, and type icons. Project pages link back to it.
 The homepage loads without the geometry kernel.
 Cloudflare Pages builds `master` from `asiusai/cad`.

@@ -21,7 +21,9 @@ const option = (name: string) => {
 const development = args.includes('--dev')
 if (development) args.splice(args.indexOf('--dev'), 1)
 const port = Number(option('--port') || 8890)
-const origin = option('--origin')
+// Repeat --origin to allow several private addresses, for example two Tailscale ports.
+const origins: string[] = []
+for (let origin = option('--origin'); origin; origin = option('--origin')) origins.push(origin)
 const destination = option('--out')
 if (args.length > 1 || args.some((arg) => arg.startsWith('--'))) throw Error('Usage: bun run publish [folder] [--out folder]')
 const root = resolve(args[0] || here),
@@ -211,7 +213,7 @@ async function publish() {
 async function develop() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Invalid development port')
   const allowed = new Set([`127.0.0.1:${port}`, `localhost:${port}`])
-  if (origin) allowed.add(new URL(origin).host)
+  for (const origin of origins) allowed.add(new URL(origin).host)
   const clients = new Set<ReadableStreamDefaultController<Uint8Array>>()
   const encode = new TextEncoder()
   let state = { phase: 'building', error: '', version: 0 },
