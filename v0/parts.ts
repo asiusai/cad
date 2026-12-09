@@ -14,10 +14,11 @@ import { component as cam1Flex } from "../cam1-flex/rev-a/model.ts"
 import { component as cam23Flex } from "../cam23-flex/rev-b/model.ts"
 await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
-export default function build(selected?: string) {
+/** `caseScrew` sets the length and head seat of the four case screws. V0 uses M2 x 8 mm screws on seats at Z=48.835584721160366. */
+export default function build(selected?: string, caseScrew = { length: 8, seat: 48.835584721160366 }) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
-  using fastener8 = screw({ diameter: 2, length: 8, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
+  using caseFastener = screw({ diameter: 2, length: caseScrew.length, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using s1267 = external_cam_rev_b()
   using s1268 = placed(s1267, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s1269 = external_lens_road("lens_road")
@@ -122,13 +123,13 @@ export default function build(selected?: string) {
   using s1408 = insert([10.1, -8.1, 1.60596])
   using s1409 = placed(s1408, {"position": [0.0, -36.97582792445263, 24.77347900380648], "quaternion": [0.0, 0.8949343616020239, 0.4461978131098113, -0.0]})
   using s1412 = insert([19.010834, 24.47789897590065, 40.612361])
-  using s1415 = placed(fastener8, { position: [19.010834, 24.47789897590065, 48.835584721160366], quaternion: [0, 0, 0, 1] })
+  using s1415 = placed(caseFastener, { position: [19.010834, 24.47789897590065, caseScrew.seat], quaternion: [0, 0, 0, 1] })
   using s1418 = insert([34.9722870501, -23.5940693025, 40.612361])
-  using s1421 = placed(fastener8, { position: [34.9722870501, -23.5940693025, 48.835584721160366], quaternion: [0, 0, 0, 1] })
+  using s1421 = placed(caseFastener, { position: [34.9722870501, -23.5940693025, caseScrew.seat], quaternion: [0, 0, 0, 1] })
   using s1424 = insert([-38.989177, -24.5220030241, 40.612361])
-  using s1427 = placed(fastener8, { position: [-38.989177, -24.5220030241, 48.835584721160366], quaternion: [0, 0, 0, 1] })
+  using s1427 = placed(caseFastener, { position: [-38.989177, -24.5220030241, caseScrew.seat], quaternion: [0, 0, 0, 1] })
   using s1430 = insert([-38.989177, 24.47789897590065, 40.612361])
-  using s1433 = placed(fastener8, { position: [-38.989177, 24.47789897590065, 48.835584721160366], quaternion: [0, 0, 0, 1] })
+  using s1433 = placed(caseFastener, { position: [-38.989177, 24.47789897590065, caseScrew.seat], quaternion: [0, 0, 0, 1] })
   using s1434 = cam1Flex("Cam1Flex")
   using s1435 = cam23Flex("Cam2Flex")
   using s1436 = cam23Flex("Cam3Flex")

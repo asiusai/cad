@@ -1,13 +1,48 @@
 // Editable brepjs construction of the saved native design. Dimensions use millimeters.
-import { init, colorShape } from 'brepjs'
+import { init, colorShape, type AnyShape } from 'brepjs'
 import { blackPlastic, greenDiffuser } from '../src/materials.ts'
-import { box, cylinder, cone, prism, compound, union, cut, common, round, bevel, matrix, loft, clean, move, placed, revolve } from '../src/geometry.ts'
+import { box, cylinder, cone, prism, compound, union, cut, common, round, matrix, loft, clean, move, placed, revolve } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
 import { computeOpenings } from './compute-openings.ts'
 import * as sketch from './profiles.ts'
+import { chamferWhere } from '../src/sketch.ts'
 await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
-export default function build(selected?: string) {
+/** Dragon mounting holes. The four case screws pass through them. */
+export const computeHoles: [number, number][] = [
+  [19.010834, 24.47789897590065], [34.9722870501, -23.5940693025], [-38.989177, -24.5220030241], [-38.989177, 24.47789897590065],
+]
+/** A GNSS shield board on the Dragon and the Panda rev B bottom-shell changes (v0 rev B). Without it, `build` makes the saved v0 case. */
+export type Shield = {
+  /** Rise of the roof and the mount rails. */
+  roofLift: number
+  /** Plastic below each side track. */
+  railSkin: number
+  /** The lid posts press on the shield board at this height. */
+  postBottom: number
+  /** Case-screw head seat. */
+  screwSeat: number
+  /** Solid roof above the patch, or null. */
+  patchPad: () => AnyShape | null
+  /** Space for the patch in the roof, or null. */
+  patchRelief: () => AnyShape | null
+  /** Changes to the finished bottom shell for another Panda, or null. */
+  bottom: (shell: AnyShape) => AnyShape | null
+}
+/** Saved v0 lid posts: 0.3 mm above the Dragon, 0.6 mm end bevels, domed screw heads on flat seats. */
+const savedPosts = { bottom: 45.11558482116037, bevel: 0.6, bevelRadius: 2.4, seat: 48.835584721160366 }
+/** Move the front edge of a saved roof outline or edge selector by `shift`, and shorten the two side edges to match. */
+const shiftFront = (value: any, front: number, side: number, shift: number): any => Array.isArray(value) ? value.map(v => shiftFront(v, front, side, shift))
+  : typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, v]) => [key, shiftFront(v, front, side, shift)]))
+  : Math.abs(value - front) < 1e-9 ? value + shift : Math.abs(value - side) < 1e-9 ? value - shift : value
+export default function build(selected?: string, shield?: Shield) {
+  const roofLift = shield?.roofLift ?? 0, railSkin = shield?.railSkin ?? 1
+  const posts = shield ? { bottom: shield.postBottom, bevel: 0.3, bevelRadius: 2.7, seat: shield.screwSeat } : savedPosts
+  const postTop = 52.92625881029645 + roofLift, boreTop = 54.82625881029644 + roofLift
+  // A lifted roof keeps its front edge on the sloped optical cover, so the wall thickness stays the same.
+  const frontShift = roofLift * (49.330683886645865 - 19.24623391278503) / (70 - 13.41937873877309)
+  const outerRoof = (value: any) => shiftFront(value, -30.515145995542962, 54.10290138675296, frontShift)
+  const innerRoof = (value: any) => shiftFront(value, -28.515145995542962, 52.10290138675296, frontShift)
   using s0 = prism(sketch.profile0, [0.0, 0.0, 100.0])
   using s1 = move(s0, [0.0, 0.0, 0.0])
   // Side section fixes the three exterior floor planes.
@@ -23,22 +58,22 @@ export default function build(selected?: string) {
   using s10 = clean(s9)
   // R3.5 follows the complete lower perimeter.
   using LowerPerimeter = round(s10, 3.5, sketch.profile3, sketch.profile4)
-  using s12 = prism(sketch.profile5, [0.0, 0.0, 5.675510204081629])
+  using s12 = prism(outerRoof(sketch.profile5), [0.0, 0.0, 5.675510204081629])
   using s13 = move(s12, [0.0, 0.0, 0.0])
-  using s14 = round(s13, 5.562, sketch.profile6, sketch.profile7)
+  using s14 = round(s13, 5.562, outerRoof(sketch.profile6), outerRoof(sketch.profile7))
   using s15 = matrix(s14, [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.725925925925926, 0.0], [0, 0, 0, 1]])
   // One elliptical shoulder, with no overlapping roof profiles.
-  using RoofShoulder = move(s15, [0.0, 0.0, 48.80625881029645])
-  using s17 = box(120, 160, 78.80625881029644, [-60.0, -80.0, -30.0])
+  using RoofShoulder = move(s15, [0.0, 0.0, 48.80625881029645 + roofLift])
+  using s17 = box(120, 160, 78.80625881029644 + roofLift, [-60.0, -80.0, -30.0])
   using s18 = union([RoofShoulder, s17])
   using s19 = common(LowerPerimeter, s18)
   // Intersect lower envelope and roof shoulder.
   using Exterior = clean(s19)
-  using s21 = prism(sketch.profile8, [0.0, 0.0, 5.675510204081629])
+  using s21 = prism(innerRoof(sketch.profile8), [0.0, 0.0, 5.675510204081629])
   using s22 = move(s21, [0.0, 0.0, 0.0])
-  using s23 = round(s22, 5.562, sketch.profile9, sketch.profile10)
+  using s23 = round(s22, 5.562, innerRoof(sketch.profile9), innerRoof(sketch.profile10))
   using s24 = matrix(s23, [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 0.725925925925926, 0.0], [0, 0, 0, 1]])
-  using s25 = move(s24, [0.0, 0.0, 46.80625881029645])
+  using s25 = move(s24, [0.0, 0.0, 46.80625881029645 + roofLift])
   using s26 = prism(sketch.profile11, [0.0, 0.0, 100.0])
   using s27 = move(s26, [0.0, 0.0, 0.0])
   using s28 = placed(s27, {"position": [-50.0, 0.0, 0.0], "quaternion": [0.5000000000000001, 0.5000000000000001, 0.5000000000000001, 0.5000000000000001]})
@@ -49,30 +84,31 @@ export default function build(selected?: string) {
   using s33 = move(s32, [0.0, 0.0, -100.0])
   using s34 = placed(s33, {"position": [0.0, -49.330683886645865, 13.419378738773093], "quaternion": [0.5150380749100542, 0.0, 0.0, 0.8571673007021122]})
   using s35 = common(s31, s34)
-  using s36 = box(120, 160, 77.80625881029644, [-60.0, -80.0, -30.0])
+  using s36 = box(120, 160, 77.80625881029644 + roofLift, [-60.0, -80.0, -30.0])
   using s37 = union([s36, s25])
   using s38 = common(s35, s37)
   using s39 = clean(s38)
   using s40 = prism(sketch.profile14, [0.0, 0.0, 87.0])
   using s41 = move(s40, [0.0, 0.0, 0.0])
-  using s42 = placed(s41, {"position": [-43.5, 0.0, 0.0], "quaternion": [0.5000000000000001, 0.5000000000000001, 0.5000000000000001, 0.5000000000000001]})
-  using s43 = prism(sketch.profile15, [0.0, -80.0, 0.0])
+  using s42 = placed(s41, {"position": [-43.5, frontShift, roofLift], "quaternion": [0.5000000000000001, 0.5000000000000001, 0.5000000000000001, 0.5000000000000001]})
+  using roofSection = prism(sketch.profile15, [0.0, -80.0, 0.0])
+  using s43 = move(roofSection, [0.0, 0.0, roofLift])
   using s44 = union([s43, s36])
   using s45 = common(s42, s44)
   // 2 mm camera walls and roof; 2.3 mm compute floor.
   using ContinuousCavity = union([s39, s45])
   using s47 = prism(sketch.profile16, [0.0, 0.0, 2.08])
   using s48 = move(s47, [0.0, 0.0, 48.80625881029645])
-  using s49 = prism(sketch.profile17, [0.0, 0.0, 4.08])
-  using s50 = move(s49, [0.0, 0.0, 47.80625881029645])
+  using s49 = prism(sketch.profile17, [0.0, 0.0, 3.08 + railSkin])
+  using s50 = move(s49, [0.0, 0.0, 48.80625881029645 - railSkin])
   using s51 = prism(sketch.profile18, [0.0, 0.0, 10.0])
   using s52 = move(s51, [0.0, 0.0, 50.88625881029645])
   using s53 = prism(sketch.profile19, [0.0, 0.0, 12.0])
   using s54 = move(s53, [0.0, 0.0, 49.88625881029645])
   using s55 = prism(sketch.profile20, [0.0, 0.0, 2.08])
   using s56 = move(s55, [0.0, 0.0, 48.80625881029645])
-  using s57 = prism(sketch.profile21, [0.0, 0.0, 4.08])
-  using s58 = move(s57, [0.0, 0.0, 47.80625881029645])
+  using s57 = prism(sketch.profile21, [0.0, 0.0, 3.08 + railSkin])
+  using s58 = move(s57, [0.0, 0.0, 48.80625881029645 - railSkin])
   using s59 = prism(sketch.profile22, [0.0, 0.0, 10.0])
   using s60 = move(s59, [0.0, 0.0, 50.88625881029645])
   using s61 = prism(sketch.profile23, [0.0, 0.0, 12.0])
@@ -83,9 +119,11 @@ export default function build(selected?: string) {
   using s66 = prism(sketch.profile27, [0.0, 0.0, 12.0])
   using s67 = move(s66, [0.0, 0.0, 51.12625881029645])
   // B-fit tracks: 2.22 mm slots, 2.04 mm lips; 3 mm center guide.
-  using MountChannels = compound([s48, s52, s56, s60, s65])
-  // Retain 1 mm around side tracks and 1.2 mm below the center guide.
-  using TrackSkins = union([s50, s54, s58, s62, s67])
+  using channels = compound([s48, s52, s56, s60, s65])
+  using MountChannels = move(channels, [0.0, 0.0, roofLift])
+  // Retain 1 mm beside the side tracks, railSkin below them (1 mm in v0), and 1.2 mm below the center guide.
+  using skins = union([s50, s54, s58, s62, s67])
+  using TrackSkins = move(skins, [0.0, 0.0, roofLift])
   using s70 = cut(ContinuousCavity, TrackSkins)
   // Keep the mount skins inside the continuous cavity.
   using ProtectedCavity = clean(s70)
@@ -145,14 +183,14 @@ export default function build(selected?: string) {
   using s142 = cut(s141, s126)
   using s143 = cylinder(1.5, 3.2, [19.010834, 24.47789897590065, 40.412361])
   using s144 = cone(1.5, 1.6, 0.1, [19.010834, 24.47789897590065, 43.512361])
-  using s145 = cone(2.4, 3, 0.6, [19.010834, 24.47789897590065, 45.11558482116037])
-  using s146 = cylinder(3, 7.210673989136078, [19.010834, 24.47789897590065, 45.71558482116037])
+  using s145 = cone(posts.bevelRadius, 3, posts.bevel, [19.010834, 24.47789897590065, posts.bottom])
+  using s146 = cylinder(3, postTop - posts.bottom - posts.bevel, [19.010834, 24.47789897590065, posts.bottom + posts.bevel])
   using s147 = union([s145, s146])
   using s148 = common(s147, Exterior)
-  // Domed case screws bear on flat counterbore floors at Z=48.835584721160366.
-  using s149 = cylinder(1.1, 2.829999899999999, [19.010834, 24.47789897590065, 45.10558482116037])
-  using s150 = cylinder(1.1, 0.9, [19.010834, 24.47789897590065, 47.93558472116037])
-  using s151 = cylinder(2, 5.990674089136078, [19.010834, 24.47789897590065, 48.835584721160366])
+  // Domed case screws bear on flat counterbore floors.
+  using s149 = cylinder(1.1, posts.seat - 0.9 - (posts.bottom - 0.01), [19.010834, 24.47789897590065, posts.bottom - 0.01])
+  using s150 = cylinder(1.1, 0.9, [19.010834, 24.47789897590065, posts.seat - 0.9])
+  using s151 = cylinder(2, boreTop - posts.seat, [19.010834, 24.47789897590065, posts.seat])
   using s152 = box(13.6277129499, 6.2, 5.78, [31.8722870501, -26.6940693025, 37.832361])
   using s153 = round(s152, 0.5, sketch.profile46, sketch.profile47)
   using s154 = round(s153, 0.5, sketch.profile48, sketch.profile49)
@@ -166,13 +204,13 @@ export default function build(selected?: string) {
   using s162 = cut(s161, s126)
   using s163 = cylinder(1.5, 3.2, [34.9722870501, -23.5940693025, 40.412361])
   using s164 = cone(1.5, 1.6, 0.1, [34.9722870501, -23.5940693025, 43.512361])
-  using s165 = cone(2.4, 3, 0.6, [34.9722870501, -23.5940693025, 45.11558482116037])
-  using s166 = cylinder(3, 7.210673989136078, [34.9722870501, -23.5940693025, 45.71558482116037])
+  using s165 = cone(posts.bevelRadius, 3, posts.bevel, [34.9722870501, -23.5940693025, posts.bottom])
+  using s166 = cylinder(3, postTop - posts.bottom - posts.bevel, [34.9722870501, -23.5940693025, posts.bottom + posts.bevel])
   using s167 = union([s165, s166])
   using s168 = common(s167, Exterior)
-  using s169 = cylinder(1.1, 2.829999899999999, [34.9722870501, -23.5940693025, 45.10558482116037])
-  using s170 = cylinder(1.1, 0.9, [34.9722870501, -23.5940693025, 47.93558472116037])
-  using s171 = cylinder(2, 5.990674089136078, [34.9722870501, -23.5940693025, 48.835584721160366])
+  using s169 = cylinder(1.1, posts.seat - 0.9 - (posts.bottom - 0.01), [34.9722870501, -23.5940693025, posts.bottom - 0.01])
+  using s170 = cylinder(1.1, 0.9, [34.9722870501, -23.5940693025, posts.seat - 0.9])
+  using s171 = cylinder(2, boreTop - posts.seat, [34.9722870501, -23.5940693025, posts.seat])
   using s172 = box(9.610823000000002, 6.2, 5.78, [-45.5, -27.622003024100003, 37.832361])
   using s173 = round(s172, 0.5, sketch.profile52, sketch.profile53)
   using s174 = round(s173, 0.5, sketch.profile54, sketch.profile55)
@@ -188,13 +226,13 @@ export default function build(selected?: string) {
   using s184 = cut(s183, s126)
   using s185 = cylinder(1.5, 3.2, [-38.989177, -24.5220030241, 40.412361])
   using s186 = cone(1.5, 1.6, 0.1, [-38.989177, -24.5220030241, 43.512361])
-  using s187 = cone(2.4, 3, 0.6, [-38.989177, -24.5220030241, 45.11558482116037])
-  using s188 = cylinder(3, 7.210673989136078, [-38.989177, -24.5220030241, 45.71558482116037])
+  using s187 = cone(posts.bevelRadius, 3, posts.bevel, [-38.989177, -24.5220030241, posts.bottom])
+  using s188 = cylinder(3, postTop - posts.bottom - posts.bevel, [-38.989177, -24.5220030241, posts.bottom + posts.bevel])
   using s189 = union([s187, s188])
   using s190 = common(s189, Exterior)
-  using s191 = cylinder(1.1, 2.829999899999999, [-38.989177, -24.5220030241, 45.10558482116037])
-  using s192 = cylinder(1.1, 0.9, [-38.989177, -24.5220030241, 47.93558472116037])
-  using s193 = cylinder(2, 5.990674089136078, [-38.989177, -24.5220030241, 48.835584721160366])
+  using s191 = cylinder(1.1, posts.seat - 0.9 - (posts.bottom - 0.01), [-38.989177, -24.5220030241, posts.bottom - 0.01])
+  using s192 = cylinder(1.1, 0.9, [-38.989177, -24.5220030241, posts.seat - 0.9])
+  using s193 = cylinder(2, boreTop - posts.seat, [-38.989177, -24.5220030241, posts.seat])
   using s194 = box(9.410822999999999, 6.2, 5.78, [-45.5, 21.37789897590065, 37.832361])
   using s195 = round(s194, 0.5, sketch.profile58, sketch.profile59)
   using s196 = round(s195, 0.5, sketch.profile60, sketch.profile61)
@@ -208,13 +246,13 @@ export default function build(selected?: string) {
   using s204 = cut(s203, s126)
   using s205 = cylinder(1.5, 3.2, [-38.989177, 24.47789897590065, 40.412361])
   using s206 = cone(1.5, 1.6, 0.1, [-38.989177, 24.47789897590065, 43.512361])
-  using s207 = cone(2.4, 3, 0.6, [-38.989177, 24.47789897590065, 45.11558482116037])
-  using s208 = cylinder(3, 7.210673989136078, [-38.989177, 24.47789897590065, 45.71558482116037])
+  using s207 = cone(posts.bevelRadius, 3, posts.bevel, [-38.989177, 24.47789897590065, posts.bottom])
+  using s208 = cylinder(3, postTop - posts.bottom - posts.bevel, [-38.989177, 24.47789897590065, posts.bottom + posts.bevel])
   using s209 = union([s207, s208])
   using s210 = common(s209, Exterior)
-  using s211 = cylinder(1.1, 2.829999899999999, [-38.989177, 24.47789897590065, 45.10558482116037])
-  using s212 = cylinder(1.1, 0.9, [-38.989177, 24.47789897590065, 47.93558472116037])
-  using s213 = cylinder(2, 5.990674089136078, [-38.989177, 24.47789897590065, 48.835584721160366])
+  using s211 = cylinder(1.1, posts.seat - 0.9 - (posts.bottom - 0.01), [-38.989177, 24.47789897590065, posts.bottom - 0.01])
+  using s212 = cylinder(1.1, 0.9, [-38.989177, 24.47789897590065, posts.seat - 0.9])
+  using s213 = cylinder(2, boreTop - posts.seat, [-38.989177, 24.47789897590065, posts.seat])
   // Four flat-ended PCB seats; narrower EDL-side arm, R0.5 edge rounds, and blind M2 insert pilots.
   using ComputeReceivers = compound([s142, s162, s184, s204])
   // 3 mm pilots, 3.2 mm deep, with 0.1 mm insertion leads.
@@ -223,7 +261,7 @@ export default function build(selected?: string) {
   using s217 = cut(s216, ComputeInsertPilots)
   // Join receivers to the continuous wall.
   using BottomComputeMounts = clean(s217)
-  // Four OD6 posts with 0.3 mm PCB clearance and 0.6 mm end bevels.
+  // Four OD6 posts: 0.3 mm above the Dragon with 0.6 mm end bevels, or on the shield board with 0.3 mm bevels.
   using LidPostStock = compound([s148, s168, s190, s210])
   // M2 clearance shafts and flat seats for domed heads.
   using LidFastenerBores = compound([s149, s150, s151, s169, s170, s171, s191, s192, s193, s211, s212, s213])
@@ -231,7 +269,8 @@ export default function build(selected?: string) {
   using s222 = cut(s221, LidFastenerBores)
   using s223 = clean(s222)
   // Finished lid posts with 0.15 mm screw-access rim bevels.
-  using LidComputeMounts = bevel(s223, 0.15, sketch.profile64, sketch.profile65)
+  using LidComputeMounts = chamferWhere(s223, 0.15, ({ min, max }) => min[2]! > posts.seat + 0.5 && computeHoles.some(([x, y]) =>
+    min[0]! > x - 2.01 && max[0]! < x + 2.01 && min[1]! > y - 2.01 && max[1]! < y + 2.01))
   using BottomSpeakerAndVents = computeOpenings(BottomComputeMounts)
   using s376 = box(300, 300, 200, [-150.0, -150.0, -200.0])
   using s377 = placed(s376, {"position": [-0.0, -37.623726612225404, 9.233305231146074], "quaternion": [-0.6861026878060835, 0.6861026878060835, -0.17106461289602837, -0.17106461289602837]})
@@ -803,13 +842,21 @@ export default function build(selected?: string) {
   using InductorClearance = box(6.899965333334002, 6.4, 0.9655788211603635, [-27.230782666667, -7.397431024099309, 47.0])
   using s1072 = cut(LidCameraClearance, InductorClearance)
   // Finished lid with the accepted local inductor relief.
-  using LidFinished = clean(s1072)
+  using LidRelieved = clean(s1072)
+  // With a shield board, the roof has space for the GNSS patch between the mount rails.
+  using PatchPad = shield?.patchPad() ?? null
+  using PatchRelief = shield?.patchRelief() ?? null
+  using s1073 = PatchPad ? union([LidRelieved, PatchPad]) : null
+  using s1075 = PatchRelief ? cut(s1073 ?? LidRelieved, PatchRelief) : null
+  using LidPatch = s1075 ? clean(s1075) : null
+  const LidFinished = LidPatch ?? LidRelieved
   // Front-tip clips hold the lower edge of the road-camera plate against the bottom underside wall.
   using TipClipFingers = tipClips('finger')
   using TipClipRidges = tipClips('ridge')
   using s1074 = union([LidFinished, TipClipFingers])
   using LidClipped = clean(s1074)
-  using s1076 = union([BottomLighting, TipClipRidges])
+  using BottomChanged = shield?.bottom(BottomLighting) ?? null
+  using s1076 = union([BottomChanged ?? BottomLighting, TipClipRidges])
   using BottomClipped = clean(s1076)
   const parts = {
     "Extrude105_left_led": colorShape(DiffuserRoad, greenDiffuser),

@@ -1,6 +1,6 @@
 export const kind = 'assembly'
 // The complete compute assembly. V0 rotates this module back into its enclosure frame.
-import { init, colorShape } from 'brepjs'
+import { init, colorShape, type AnyShape } from 'brepjs'
 import { box, cylinder, cone, prism, union, cut, round, clean, placed } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
 import { blackPlastic, blueThermalPad } from '../src/materials.ts'
@@ -18,13 +18,14 @@ await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
 export const nativeParts = ["G00015", "G01477", "G01402", "G01361", "G00002", "G01476", "USBCSpacer", "HeatsinkPandaScrew0", "HeatsinkPandaScrew1", "HeatsinkDragonScrew0", "HeatsinkDragonScrew1", "HeatsinkSpacer1", "HeatsinkSpacer2", "DragonThermalPad"] as const
 
-function construct(selected?: string, stockPorts = false) {
+/** `panda` replaces Panda rev A; it returns the board in the installed v0 frame. */
+function construct(selected?: string, stockPorts = false, panda?: () => AnyShape) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
   using s1074 = stockPorts ? withFactoryPorts() : external_dragon("G00015")
   using s1075 = placed(s1074, {"position": [3.8, 0.4417689759006907, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
-  using s1076 = external_panda_rev_a("board")
-  using s1077 = placed(s1076, {"position": [-2.000000000000001, 0.24176897590069088, 31.215584821160366], "quaternion": [-6.123233995736766e-17, 1.0, 0.0, 0.0]})
+  using s1076 = panda ? null : external_panda_rev_a("board")
+  using s1077 = panda ? panda() : placed(s1076!, {"position": [-2.000000000000001, 0.24176897590069088, 31.215584821160366], "quaternion": [-6.123233995736766e-17, 1.0, 0.0, 0.0]})
   using cablePlug = fanConnector()
   // CN1 in the saved Panda rev-A datum. The 53398/51021 pair has a 5.7 mm mated height.
   using plugAtHeader = placed(cablePlug, { position: [-2, 23.25, -3.81], quaternion: [0, Math.SQRT1_2, -Math.SQRT1_2, 0] })
@@ -239,3 +240,6 @@ export function part(name: string) { return oriented(name) }
 
 // The robotics enclosure uses the unrotated v0 mounting datum.
 export function roboticsCompute() { return construct(undefined, true) }
+
+/** V0 rev B: the same module with another Panda, in the unrotated v0 mounting datum. */
+export function computeWithPanda(panda: () => AnyShape) { return construct(undefined, false, panda) }

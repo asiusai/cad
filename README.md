@@ -23,6 +23,7 @@ cad/
   noctua-nf-a4x10-5v-pwm/model.ts
   v0/model.ts
   v0/case.ts              Case bottom, case top, and diffuser parts
+  v0-rev-b/model.ts       V0 with Panda rev B and the GNSS shield board
   harnesses/toyota-a/project.ts
   components/ul1007-26awg/part.ts
   build/
@@ -141,7 +142,7 @@ Its default retains the saved Asius population. Other components stay fixed.
 All screw drives are T6, with countersunk or domed heads. The M2 domed heads are 3.5 mm wide and 1.1 mm high. Threads are simplified.
 Countersunk lengths include the head; domed lengths are measured under the head.
 The fan mount shows three M2 × 4 mm countersunk screws as references; compute and V0 include them as physical BOM items.
-V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. The case has flat head seats and blind screw-tip clearance below the camera inserts.
+V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. V0 rev B uses M2 × 10 mm case screws. The case has flat head seats and blind screw-tip clearance below the camera inserts.
 Panda rev A contains a populated PCB and a separately fitted AS01508MS-SC14-WP speaker. Its source snapshot excludes LS1 to avoid counting the speaker twice; use `--keep-geometry` when refreshing its schematic.
 USB-C rev A contains a populated PCB, 13 generic signal pins, and four Mill-Max 9022 ground pins. Signal pins use a simple straight envelope and are cut to fit. Pins have separate project links and BOM quantities. Its PCB snapshot excludes J3; use `--keep-geometry` when refreshing its schematic.
 The fan cable plug contains one Molex 51021-0400 housing and four 50079-8100 contacts. The housing uses the manufacturer STEP model; crimped contact details are simplified from the manufacturer drawing.
@@ -163,7 +164,7 @@ Do not use it when the requested correction changes component placement.
 Native schematic and PCB revision letters must match. A new revision letter requires an explicit user request.
 The `compute` project owns V0’s complete compute assembly, including its thermal pad, spacers, fan mount, and screws.
 The standalone module is flipped around X. V0 rotates it back 180 degrees, preserving its installed placement.
-Both use Panda rev A. Panda rev B remains a KiCad draft and has no CAD project.
+Both use Panda rev A. V0 rev B uses Panda rev B (`panda/rev-b`) and the GNSS shield board (`antenna/rev-a`); `v0/case.ts` takes the shield values from `v0-rev-b/antenna.ts` and the bottom-shell changes from `v0-rev-b/bottom.ts`.
 Cam1 and Cam23 retain their installed bends, gold contacts, and polarity marks for the V0 assembly.
 Their default revision views show the manufactured flat boards.
 
