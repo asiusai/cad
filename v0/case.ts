@@ -804,17 +804,68 @@ export default function build(selected?: string) {
   using s1072 = cut(LidCameraClearance, InductorClearance)
   // Finished lid with the accepted local inductor relief.
   using LidFinished = clean(s1072)
+  // Front-tip clips hold the lower edge of the road-camera plate against the bottom underside wall.
+  using TipClipFingers = tipClips('finger')
+  using TipClipRidges = tipClips('ridge')
+  using s1074 = union([LidFinished, TipClipFingers])
+  using LidClipped = clean(s1074)
+  using s1076 = union([BottomLighting, TipClipRidges])
+  using BottomClipped = clean(s1076)
   const parts = {
     "Extrude105_left_led": colorShape(DiffuserRoad, greenDiffuser),
     "Extrude105_right_led": colorShape(DiffuserWide, greenDiffuser),
     "IRSheetRoad": colorShape(IRSheetSourceRoad, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]),
     "IRSheetWide": colorShape(IRSheetSourceWide, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]),
-    "CameraSupportBottom": colorShape(BottomLighting, blackPlastic),
-    "Chamfer11_top": colorShape(LidFinished, blackPlastic),
+    "CameraSupportBottom": colorShape(BottomClipped, blackPlastic),
+    "Chamfer11_top": colorShape(LidClipped, blackPlastic),
   }
   if (selected) {
     if (!(selected in parts)) throw Error("Unknown V0 part: " + selected)
     return assembly({ [selected]: parts[selected as keyof typeof parts] })
   }
   return assembly(parts)
+}
+
+// Front-tip detent clips on both side walls. The lid and bottom part on the plane through TipSeam with normal TipU.
+// Local clip frame: X = case X, Y = TipU (seam offset s, road-face side positive), Z = TipW (outward normal of the
+// bottom underside wall, 0 on its outer surface). The lid plate inner face is at s = -1; side wall inner faces at X = +-43.5.
+// A flexible lid finger runs back along each side wall. Its rounded bump settles just behind a rounded wall ridge.
+// Both bumps are 0.3 mm cosine profiles over 1.6 mm (30 degree steepest flank). The 1 mm finger bends 0.2 mm to pass,
+// about 1.5 % strain at its root over a 4.5 mm span: within repeated-use snap-fit limits for ASA and PETG, with the
+// bending across the print layers. The lid clicks on and pulls off by hand, and the bumps hold the plate's lower corners in.
+// A shorter finger would strain more than ASA takes repeatedly.
+const TipU: [number, number, number] = [0, -0.8829475928589269, 0.4694715627858908]
+const TipSeam: [number, number, number] = [0, -37.57409214917108, 33.40025749352411]
+const TipWallOuter = 11.310745
+const TipSideWall = 43.5
+export const TipClipSides = [-1, 1]
+export function tipClips(kind: 'finger' | 'ridge', sides = TipClipSides) {
+  const w = [0, -TipU[2], TipU[1]]
+  const along = TipWallOuter - (w[1]! * TipSeam[1] + w[2]! * TipSeam[2])
+  const theta = Math.atan2(TipU[2], TipU[1])
+  const pose = {
+    position: [0, TipSeam[1] + along * w[1]!, TipSeam[2] + along * w[2]!] as [number, number, number],
+    quaternion: [Math.sin(theta / 2), 0, 0, Math.cos(theta / 2)] as [number, number, number, number],
+  }
+  const height = 0.3, base = 1.6, thickness = 1, clearance = 0.1
+  const reach = height + clearance  // finger face to wall
+  const fingerCrest = -6
+  const ridgeCrest = fingerCrest + 0.715  // flanks 0.05 mm apart when seated
+  // Cosine bump from s = crest - base / 2 to crest + base / 2, as (s, height above its face).
+  const bump = (crest: number) => Array.from({ length: 13 }, (_, i) => [crest - base / 2 + i * base / 12, height * (1 - Math.cos(2 * Math.PI * i / 12)) / 2] as const)
+  const solids = sides.map(side => {
+    const X = (offset: number) => side * (TipSideWall - offset)  // offset from the wall into the case
+    const outline: [number, number][] = kind === 'ridge'
+      // Ridge on the bottom side wall, 0.3 mm embedded; 12.2 mm long so it meets the finger along its whole lowering path.
+      ? [[X(-0.3), ridgeCrest - base / 2], ...bump(ridgeCrest).map(([s, h]) => [X(h), s] as [number, number]), [X(-0.3), ridgeCrest + base / 2]]
+      // Lid finger rooted 0.5 mm into the plate with a 0.5 mm gusset; bump at its tip, 0.3 mm lead chamfer.
+      : [[X(reach + thickness + 0.5), -0.5], [X(reach), -0.5], ...bump(fingerCrest).reverse().map(([s, h]) => [X(reach - h), s] as [number, number]),
+        [X(reach + 0.3), -7.1], [X(reach + thickness), -7.1], [X(reach + thickness), -1.5], [X(reach + thickness + 0.5), -1]]
+    const [from, to] = kind === 'ridge' ? [-7.8, -20.0] : [-8.3, -15.3]
+    const points = outline.map(([x, s]) => [x, s, from])
+    using local = prism([[points.map((p, i) => ({ line: [p, points[(i + 1) % points.length]!] as [[number, number, number], [number, number, number]] }))]], [0, 0, to - from])
+    return placed(local, pose)
+  })
+  try { return union(solids) }
+  finally { solids.forEach(s => s[Symbol.dispose]()) }
 }
