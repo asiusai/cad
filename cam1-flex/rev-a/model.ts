@@ -7,8 +7,8 @@ import * as geometry from './geometry.ts'
 await init()
 
 export function component(name: keyof typeof geometry) {
-  const project = 'cam1-flex/rev-a'
-  const descriptor = { id: project + (name === 'board' ? '' : ':' + name), name: project + (name === 'board' ? '' : '/' + name), project }
+  // The flat board and the installed flex are the same part.
+  const descriptor = { id: 'v0-cam1-flex', name: 'Cam1 flex rev A', project: 'cam1-flex/rev-a', type: 'pcb' }
   const marks = name.replace('Flex', 'Polarity') as keyof typeof geometry
   if (name.endsWith('Flex') && marks in geometry) {
     using body = importGeometry(geometry[name])

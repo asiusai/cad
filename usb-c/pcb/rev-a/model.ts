@@ -1,6 +1,7 @@
 export const kind = 'pcb'
 import { importGeometry } from '../../../src/import.ts'
 import { assembly } from '../../../src/assembly.ts'
+import { buildStep } from '../../../src/bom.ts'
 import { placed } from '../../../src/geometry.ts'
 import signalPin from '../../../pin/model.ts'
 import groundPin from '../../../mill-max-9022/model.ts'
@@ -17,10 +18,10 @@ const signalPositions = [
 ]
 const groundPositions = [[-3.12, -0.68], [10.02, -0.68], [-3.12, 5], [10.02, 5]]
 
-/** Populated PCB and the 17 posts soldered during final assembly. */
+/** Build step: the populated PCB and the 17 posts soldered into it. The board then goes on the Dragon. */
 export function component(name: keyof typeof geometry) {
   using pcb = importGeometry(geometry[name], {
-    id: 'usb-c/pcb/rev-a:pcb', name: 'USB-C rev-A PCBA', project: 'usb-c/pcb/rev-a',
+    id: 'v0-usb-c-pcba', name: 'USB-C PCBA rev A', project: 'usb-c/pcb/rev-a', type: 'pcb',
   })
   using signal = signalPin()
   using ground = groundPin()
@@ -31,10 +32,10 @@ export function component(name: keyof typeof geometry) {
     return [prefix + (i + 1), instance]
   }))
   try {
-    return assembly({
+    return buildStep(assembly({
       PCB: pcb,
       'Signal pins': pins(signal, signalPositions, 'P', 1.245),
       'Ground pins': pins(ground, groundPositions, 'S', 0.995),
-    })
+    }), { id: 'v0-usb-c', name: 'USB-C board rev A', project: 'usb-c/pcb/rev-a' })
   } finally { instances.forEach(pin => pin[Symbol.dispose]()) }
 }

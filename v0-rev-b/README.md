@@ -1,12 +1,18 @@
 # v0 rev B
 
-V0 with Panda rev B and the GNSS shield board (`antenna/rev-a`, native source `kicad/antenna`). All other parts are the v0 parts. The outer case has the v0 size.
+V0 with Panda rev B, USB-C rev B (`usb-c/pcb/rev-b`, native source `kicad/usb-c`), and the GNSS shield board (`antenna/rev-a`, native source `kicad/antenna`). All other parts are the v0 parts. The outer case has the v0 size.
+
+## USB-C board
+
+- Rev B has no EDL circuit. The board is 38.9 x 14.03 mm, 7.5 mm shorter than rev A at the J1 end. J1, J2, and J3 keep their rev A positions, so the board uses the rev A placement and the case USB openings.
+- 13 signal pins and 4 Mill-Max 9022 ground posts at the J3 pads, at the rev A positions.
+- The USB-C spacer is the rev A part (46.4 x 14.03 mm). It extends 7.5 mm past the rev B board end, between the Dragon and the free space where the rev A EDL end was.
 
 ## Shield board
 
 - 84.0 x 55.95 mm, two copper layers, 0.6 mm, R4 corners. Solid copper over the whole board.
 - Notches give access to the Dragon camera connectors with the board fitted: the front notch for J7 and J16, the left notch for J14.
-- The board rests on the cabin camera flex, which lies on the UFS module (flex top Z 47.98). Four M2 spacers (about 3.16 mm) stand on the Dragon at the case screw holes. The lid posts and the rail ribs press the board, and the M2 x 10 mm case screws clamp the stack.
+- The board rests on the cabin camera flex, which lies on the UFS module (flex top Z 47.98). Four M2 spacers (about 3.16 mm) stand on the Dragon at the case screw holes. The lid posts and the rail ribs press the board, and the M2 x 8 mm case screws clamp the stack.
 - A 25 x 25 x 4 mm pin-fed patch (Bat Wireless BWGNSCNX25-25W4, fitted by hand; other pin-fed patches fit the same hole) sits between the rail ribs, its centre at X 1.8, Y 15.0, the pin 2.5 mm to +X, clear of the UFS module and the flex.
 - The roof and the mount rails are 1.32 mm higher than v0. The roof has a pocket over the patch (0.2 mm air, 0.5 mm plastic below the centre guide). The pocket also cuts the rounded rear shoulder of the roof; 1.0 mm of wall remains there.
 - The plastic below the side tracks fills the rise, so the rail ribs rest on the board.
@@ -24,8 +30,12 @@ V0 with Panda rev B and the GNSS shield board (`antenna/rev-a`, native source `k
 - LS1 and the bottom shell: 0 mm³ overlap. The speaker rests on the pocket floor.
 - Shield board and lid: 0 mm³ overlap. Patch: 0.2 mm to the roof pocket at nominal size.
 - Panda rev B top-side parts keep at least 0.3 mm to the floor.
+- USB-C rev B parts that rev A does not have (eFuses U3 and U4, C5, and 0402 parts): 0 mm³ overlap. Smallest gaps: Dragon 1.15 mm, heatsink 1.45 mm, wide camera flex 1.63 mm, case bottom 1.85 mm, lid 4.95 mm. The other board parts are rev A parts at the same positions.
+- USB-C ground posts and the shield board: 1.75 mm.
+- Case screws (M2 x 8 mm): the tips go 0.78 mm into the 3 mm inserts. In v0 they go 2.78 mm.
 
 ## Known open points
 
 - The KiCad export draws the 0.6 mm board as 0.63 mm (copper and mask). The model is 0.03 mm higher than nominal.
 - Panda rev B CN1 is 0.1 mm from the rev A position. The fan plug stays at the rev A position.
+- The case screws engage only about two threads of the inserts (see Clearances). An M2 x 10 mm screw reaches the v0 depth.

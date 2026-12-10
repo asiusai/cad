@@ -2,6 +2,7 @@ export const kind = 'component'
 import { importGeometry } from '../src/import.ts'
 import * as geometry from './geometry.ts'
 import { box, cone, cylinder, drawRoundedRectangle, drawCircle, shape, colorShape, init } from 'brepjs'
+import { item } from '../src/bom.ts'
 
 await init()
 
@@ -15,6 +16,9 @@ export const holder = {
   bore: 11.46, boreTopChamfer: 12.6, boreFloorChamfer: 12.7, // M12 x 0.5 minor diameter
   setScrewHeight: 1.35, // radial tapped M2 hole above the body top; side not verified
 }
+
+/** The purchased holder. The same part sits on every camera. */
+export const holderItem = { id: 'cam-lens-holder', name: 'M12 lens holder', project: 'lens-mount' }
 
 export default function build() {
   const h = holder, z0 = 1.6, zTop = z0 + h.bodyHeight, zEnd = zTop + h.barrelHeight
@@ -41,9 +45,9 @@ export default function build() {
     tools.push(cylinder(h.holeMinor / 2, h.earHeight + 1, { at: [s * h.holePitch / 2, 0, z0 - 0.5] }))
     tools.push(cone(h.holeChamfer / 2, h.holeMinor / 2, chamfer, { at: [s * h.holePitch / 2, 0, z0] }))
   }
-  try { return colorShape(shape(blank).cutAll(tools).val, '#292b2d') }
+  try { return item(colorShape(shape(blank).cutAll(tools).val, '#292b2d'), holderItem) }
   finally { tools.slice(1).forEach(t => t[Symbol.dispose]()) }
 }
 
 /** Reuse a saved PCB or purchased instance in its original datum. */
-export function component(name: keyof typeof geometry) { return importGeometry(geometry[name], { id: "lens-mount", name: "lens-mount", project: "lens-mount" }) }
+export function component(name: keyof typeof geometry) { return importGeometry(geometry[name], holderItem) }

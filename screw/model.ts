@@ -34,10 +34,17 @@ export default function build(p = params.values) {
   using outline = unwrap(wire([curve]))
   using profile = unwrap(face(outline))
   using drive = unwrap(extrude(profile, [0, 0, depth + .01]))
+  const size = `M${p.diameter}x${p.length}-${p.head}-d${p.headDiameter}-h${p.headHeight}`
   return item(colorShape(cut(blank, drive), [.09, .098, .106, 1]), {
-    id: `screw:M${p.diameter}x${p.length}-T6-${p.head}-d${p.headDiameter}-h${p.headHeight}`,
-    name: `M${p.diameter} × ${p.length} mm T6 ${p.head}`, project: 'screw',
+    id: stocked[size] ?? `screw-${size.toLowerCase()}-t6`,
+    name: `M${p.diameter} × ${p.length} mm T6 ${p.head}`, project: 'screw', type: 'screw',
   })
+}
+/** Ops part IDs of the stocked screws. Other sizes get an ID from their dimensions. */
+const stocked: Record<string, string> = {
+  'M2x4-countersunk-d4-h1': 'screw-m2-t6-4mm',
+  'M2x6-domed-d3.5-h1.1': 'screw-m2-t6-6mm',
+  'M2x8-domed-d3.5-h1.1': 'screw-m2-t6-8mm',
 }
 
 function domedHead(radius: number, height: number) {

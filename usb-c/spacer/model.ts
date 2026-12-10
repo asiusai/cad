@@ -4,6 +4,7 @@ import { finish, prism } from '../../src/geometry.ts'
 import { component } from '../pcb/rev-a/model.ts'
 import { SpacerThickness_profiles } from './profiles.ts'
 import { blackPlastic } from '../../src/materials.ts'
+import { item } from '../../src/bom.ts'
 
 await init()
 
@@ -13,10 +14,12 @@ export const params = defineParams({
   thickness: { type: 'number', default: 0.4, min: 0.1, max: 3, unit: 'mm' },
 })
 
+/** The printed spacer under the USB-C board. Rev A and rev B use the same spacer. */
+export const spacerItem = { id: 'v0-usb-c-spacer', name: 'USB-C spacer', project: 'usb-c/spacer', type: '3dprint' }
 export default function build(p = params.values) {
-  return finish(prism(SpacerThickness_profiles, [0, 0, -p.thickness]), {
+  return item(finish(prism(SpacerThickness_profiles, [0, 0, -p.thickness]), {
     refine: true, color: blackPlastic,
-  })
+  }), spacerItem)
 }
 
 export function components() { return { 'usb-c': component('PCB') } }

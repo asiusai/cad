@@ -2,6 +2,7 @@ export const kind = 'part'
 // Editable brepjs operations; solved native sketches are in profiles.ts.
 import { init } from 'brepjs'
 import { blackPlastic } from '../src/materials.ts'
+import { item } from '../src/bom.ts'
 import { Design, assembly } from "../src/assembly.ts"
 import { box, cylinder, cone, prism, copy, compound, union, cut, commonAll, round, bevel, mirror, matrix, loft, repair, finish, translated, addTool, subtractTool, placed } from "../src/geometry.ts"
 import screw, { params as screwParams } from '../screw/model.ts'
@@ -9,6 +10,11 @@ import * as sketch from './profiles.ts'
 import { component as external_fan } from "../noctua-nf-a4x10-5v-pwm/model.ts"
 
 await init()
+/** Ops part IDs: the printed clip, and the fan build step (fan, clip, three screws, cable plug) that compute/model.ts makes. */
+export const fanItems = {
+  clip: { id: 'v0-fan-mount', name: 'Fan mount clip', project: 'fan-mount', type: '3dprint' },
+  step: { id: 'v0-fan', name: 'Fan' },
+}
 
 export const source = {"file": "hardware/freecad/v0-fan/v0-fan.FCStd", "sha256": "d03b390ee0781d20ccece54b814670b3442c1bf6b4f40ee86e09d54b7496535f"}
 export const nativeParts = ["G00002", "FlexGap2"]
@@ -35,7 +41,7 @@ function construct(p = dimensions, selectedPart?: string) {
   using design = new Design()
   const G00002 = design.feature("G00002", () => assembly({"v0-fan-clip": FlexGap2(), "v0-fan-hardware": FanHardware(), Screws: Screws()}))
   const Screws = design.feature('Screws', mountingScrews)
-  const FlexGap2 = design.feature("FlexGap2", () => finish(cut(FlexGap1(), FlexGapTool2()), {"refine": true, "color": blackPlastic}))
+  const FlexGap2 = design.feature("FlexGap2", () => item(finish(cut(FlexGap1(), FlexGapTool2()), {"refine": true, "color": blackPlastic}), fanItems.clip))
   const FlexGap1 = design.feature("FlexGap1", () => finish(cut(Countersink3(), FlexGapTool1()), {"refine": true, "color": [0.4470588235294118, 0.4745098039215686, 0.5019607843137255, 1.0]}))
   const Countersink3 = design.feature("Countersink3", () => finish(cut(Countersink2(), CountersinkTool3()), {"refine": true, "color": [0.4470588235294118, 0.4745098039215686, 0.5019607843137255, 1.0]}))
   const Countersink2 = design.feature("Countersink2", () => finish(cut(Countersink1(), CountersinkTool2()), {"refine": true, "color": [0.4470588235294118, 0.4745098039215686, 0.5019607843137255, 1.0]}))

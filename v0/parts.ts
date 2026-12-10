@@ -1,10 +1,11 @@
 // Editable brepjs construction of the saved native design. Dimensions use millimeters.
-import { init, colorShape } from 'brepjs'
+import { init, colorShape, type AnyShape } from 'brepjs'
 import { box, cylinder, cone, prism, copy, compound, union, cut, common, round, bevel, mirror, matrix, loft, repair, clean, move, placed, profile, wire, edge, revolve } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
-import { item } from '../src/bom.ts'
+import { item, buildStep } from '../src/bom.ts'
 import screw from '../screw/model.ts'
 import { component as insert, descriptor as insertItem } from '../m2-insert/model.ts'
+import { holder, holderItem } from '../lens-mount/model.ts'
 import * as sketch from './profiles.ts'
 import { component as external_cam_rev_b } from "../cam/rev-b/model.ts"
 import { component as external_lens_road } from "../lens-4.6mm-ir/model.ts"
@@ -14,11 +15,29 @@ import { component as cam1Flex } from "../cam1-flex/rev-a/model.ts"
 import { component as cam23Flex } from "../cam23-flex/rev-b/model.ts"
 await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
-/** `caseScrew` sets the length and head seat of the four case screws. V0 uses M2 x 8 mm screws on seats at Z=48.835584721160366. */
+/** Build steps of the cameras. The camera module holds the three cameras. */
+export const cameraSteps = {
+  module: { id: 'v0-cam-module', name: 'Camera module' },
+  road: { id: 'v0-cam-road', name: 'Road camera' },
+  wide: { id: 'v0-cam-wide', name: 'Wide camera' },
+  driver: { id: 'v0-cam-driver', name: 'Driver camera' },
+}
+/** M2 x 4 mm countersunk lens-fixing screw in the radial tapped hole of the holder barrel (holder +Y side; the side is not verified).
+ * The tip touches the M12 lens thread, so the head stands off the barrel. */
+const lensScrew = { length: 4, head: 1, thread: 6, height: 1.6 + holder.bodyHeight + holder.setScrewHeight }
+/** `caseScrew` sets the length and head seat of the four case screws. V0 uses M2 x 8 mm screws on seats at Z=48.835584721160366.
+ * The default build returns the camera module, the heat-set inserts of the case (`Case inserts`, see `fitCase` in v0/case.ts), and the case screws. */
 export default function build(selected?: string, caseScrew = { length: 8, seat: 48.835584721160366 }) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
   using caseFastener = screw({ diameter: 2, length: caseScrew.length, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
+  using lensFastener = screw({ diameter: 2, length: lensScrew.length, head: 'countersunk', headDiameter: 4, headHeight: lensScrew.head })
+  using lensFastenerRadial = placed(lensFastener, { position: [0, lensScrew.thread + lensScrew.length - lensScrew.head, lensScrew.height], quaternion: [-Math.SQRT1_2, 0, 0, Math.SQRT1_2] })
+  using roadLensScrew = placed(lensFastenerRadial, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
+  using wideLensScrew = placed(lensFastenerRadial, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
+  using driverLensScrew = placed(lensFastenerRadial, {"position": [0.0, -36.97582792445263, 24.77347900380648], "quaternion": [0.0, 0.8949343616020239, 0.4461978131098113, -0.0]})
+  // The radial tapped M2 hole in the holder barrel, at the simplified M2 screw diameter.
+  using setScrewHole = cylinder(1, 10, [0, 0, lensScrew.height], [0, 1, 0])
   using s1267 = external_cam_rev_b()
   using s1268 = placed(s1267, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s1269 = external_lens_road("lens_road")
@@ -40,7 +59,8 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
   using s1285 = cut(s1283, s1284)
   using s1286 = cylinder(1, 7, [10.0, 0.0, 1.6])
   using s1287 = cut(s1285, s1286)
-  using s1288 = clean(s1287)
+  using s1287Hole = cut(s1287, setScrewHole)
+  using s1288 = clean(s1287Hole)
   using s1289 = placed(s1288, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s1293 = placed(fastener6Up, { position: [-10, 0, 0], quaternion: [0, 0, 0, 1] })
   using s1294 = placed(s1293, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
@@ -74,7 +94,8 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
   using s1333 = cut(s1331, s1332)
   using s1334 = cylinder(1, 7, [10.0, 0.0, 1.6])
   using s1335 = cut(s1333, s1334)
-  using s1336 = clean(s1335)
+  using s1335Hole = cut(s1335, setScrewHole)
+  using s1336 = clean(s1335Hole)
   using s1337 = placed(s1336, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s1341 = placed(fastener6Up, { position: [-10, 0, 0], quaternion: [0, 0, 0, 1] })
   using s1342 = placed(s1341, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
@@ -108,7 +129,8 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
   using s1381 = cut(s1379, s1380)
   using s1382 = cylinder(1, 7, [10.0, 0.0, 1.6])
   using s1383 = cut(s1381, s1382)
-  using s1384 = clean(s1383)
+  using s1383Hole = cut(s1383, setScrewHole)
+  using s1384 = clean(s1383Hole)
   using s1385 = placed(s1384, {"position": [0.0, -36.97582792445263, 24.77347900380648], "quaternion": [0.0, 0.8949343616020239, 0.4461978131098113, -0.0]})
   using s1388 = placed(fastener6Up, { position: [-10, 0, 0], quaternion: [0, 0, 0, 1] })
   using s1389 = placed(s1388, {"position": [0.0, -36.97582792445263, 24.77347900380648], "quaternion": [0.0, 0.8949343616020239, 0.4461978131098113, -0.0]})
@@ -143,6 +165,7 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
     "CameraRoadInsert1": colorShape(s1307, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
     "CameraRoadCaseScrew2": colorShape(s1311, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "CameraRoadInsert2": colorShape(s1315, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
+    "CameraRoadLensScrew": colorShape(roadLensScrew, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "CameraWidePCB": colorShape(s1316, [0.4000000000000001, 0.9999999999999999, 0.9999999999999999, 1.0]),
     "CameraWideLens": colorShape(s1318, [0.4000000000000001, 0.9999999999999999, 0.9999999999999999, 1.0]),
     "CameraWideHolder": colorShape(s1337, [0.06274509803921569, 0.06666666666666668, 0.07450980392156864, 1]),
@@ -152,6 +175,7 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
     "CameraWideInsert1": colorShape(s1355, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
     "CameraWideCaseScrew2": colorShape(s1359, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "CameraWideInsert2": colorShape(s1363, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
+    "CameraWideLensScrew": colorShape(wideLensScrew, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "CameraDriverPCB": colorShape(s1364, [0.4000000000000001, 0.9999999999999999, 0.9999999999999999, 1.0]),
     "CameraDriverLens": colorShape(s1366, [0.4000000000000001, 0.9999999999999999, 0.9999999999999999, 1.0]),
     "CameraDriverHolder": colorShape(s1385, [0.06274509803921569, 0.06666666666666668, 0.07450980392156864, 1]),
@@ -161,6 +185,7 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
     "CameraDriverInsert1": colorShape(s1401, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
     "CameraDriverCaseScrew2": colorShape(s1405, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "CameraDriverInsert2": colorShape(s1409, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
+    "CameraDriverLensScrew": colorShape(driverLensScrew, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "ComputeInsert0": colorShape(s1412, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
     "ComputeScrew0": colorShape(s1415, [0.09019607843137256, 0.09803921568627452, 0.10588235294117648, 1]),
     "ComputeInsert1": colorShape(s1418, [0.7215686274509804, 0.5490196078431373, 0.25098039215686274, 1]),
@@ -177,23 +202,24 @@ export default function build(selected?: string, caseScrew = { length: 8, seat: 
     if (!(selected in parts)) throw Error("Unknown V0 part: " + selected)
     return assembly({ [selected]: parts[selected as keyof typeof parts] })
   }
-  const camera = (prefix: 'CameraRoad' | 'CameraWide' | 'CameraDriver', flex: 'Cam1Flex' | 'Cam2Flex' | 'Cam3Flex') => {
-    const members: Record<string, any> = {}
-    for (const [name, shape] of Object.entries(parts)) {
-      if (!name.startsWith(prefix)) continue
-      const label = name.slice(prefix.length)
-      if (label === 'Holder') item(shape, { id: 'v0:camera-holder', name: 'Camera holder', project: 'lens-mount' })
-      if (label.includes('Insert')) item(shape, insertItem)
-      members[label] = shape
-    }
-    members.Flex = parts[flex]
-    return members
+  for (const [name, shape] of Object.entries(parts)) {
+    if (name.endsWith('Holder')) item(shape, holderItem)
+    if (name.includes('Insert')) item(shape, insertItem)
   }
-  return assembly({
-    Cameras: { Road: camera('CameraRoad', 'Cam2Flex'), Wide: camera('CameraWide', 'Cam3Flex'), Cabin: camera('CameraDriver', 'Cam1Flex') },
-    'Case fasteners': Object.fromEntries(Object.entries(parts).filter(([name]) => /^Compute(?:Screw|Insert)/.test(name)).map(([name, shape]) => {
-      if (name.includes('Insert')) item(shape, insertItem)
-      return [name.replace('Compute', ''), shape]
-    })),
-  })
+  const pick = (pattern: RegExp, rename: (name: string) => string) => Object.fromEntries(Object.entries(parts).filter(([name]) => pattern.test(name)).map(([name, shape]) => [rename(name), shape]))
+  // A camera build step: PCB, flex, holder with its two screws, lens, lens-fixing screw, and the two screws into the case. The inserts are in the case.
+  const camera = (prefix: 'CameraRoad' | 'CameraWide' | 'CameraDriver', flex: 'Cam1Flex' | 'Cam2Flex' | 'Cam3Flex', step: { id: string; name: string }) =>
+    buildStep(assembly({ ...pick(new RegExp(`^${prefix}(?!Insert)`), (name) => name.slice(prefix.length)), Flex: parts[flex] }), step)
+  const steps: AnyShape[] = []
+  try {
+    const Road = camera('CameraRoad', 'Cam2Flex', cameraSteps.road); steps.push(Road)
+    const Wide = camera('CameraWide', 'Cam3Flex', cameraSteps.wide); steps.push(Wide)
+    const Cabin = camera('CameraDriver', 'Cam1Flex', cameraSteps.driver); steps.push(Cabin)
+    const cameras = buildStep(assembly({ Road, Wide, Cabin }), cameraSteps.module); steps.push(cameras)
+    return assembly({
+      Cameras: cameras,
+      'Case inserts': pick(/Insert/, (name) => name.replace(/^CameraDriver/, 'Cabin').replace(/^Camera/, '').replace(/^Compute/, 'Case')),
+      'Case fasteners': pick(/^ComputeScrew/, (name) => name.replace(/^Compute/, '')),
+    })
+  } finally { steps.forEach(shape => shape[Symbol.dispose]()) }
 }

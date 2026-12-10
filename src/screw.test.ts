@@ -34,7 +34,7 @@ test('three M2x4 fan screws seat below the clip surface and remain BOM reference
   }
   const built=await buildModel(mount,undefined,'fan-mount')
   try {
-    const row=billOfMaterials(built.tree,'fan-mount').find(r=>r.id==='screw:M2x4-T6-countersunk-d4-h1')
+    const row=billOfMaterials(built.tree,'fan-mount').find(r=>r.id==='screw-m2-t6-4mm')
     expect(row?.quantity).toBe(3)
     expect(row?.project).toBe('screw')
     expect(row?.role).toBe('Reference')

@@ -38,8 +38,9 @@ def write_revision(archive, destination, *, update=False, keep_geometry=False, r
         raise ValueError('PCB geometry checksum mismatch')
     old = board_record(destination)
     provenance = metadata.get('kicad', {})
+    excluded = metadata.get('excluded_components') or []
     preserve_surfaces = bool(old and refresh_details and (old.get('source', {}).get('kicad', {}).get('preserved_geometry') or old.get('source', {}).get('excluded_components')))
-    if old and old.get('source', {}).get('excluded_components') and not (keep_geometry or preserve_surfaces):
+    if old and old.get('source', {}).get('excluded_components') not in (None, excluded) and not (keep_geometry or preserve_surfaces):
         raise ValueError('Revision contains separately fitted components; use --keep-geometry to preserve the split assembly')
     if old:
         previous = old.get('source', {})
@@ -62,6 +63,8 @@ def write_revision(archive, destination, *, update=False, keep_geometry=False, r
         colors.append([12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055 for v in (r, g, b)] + [a])
     record = dict(gzip=base64.b64encode(gzip.compress(brep, mtime=0)).decode(), colors=colors,
                   faces=metadata['face_materials'], source=dict(geometry_sha256=checksum, kicad=provenance))
+    if excluded:
+        record['source']['excluded_components'] = excluded
     if preserve_surfaces:
         from pcb_surfaces import refresh_surfaces
         record = refresh_surfaces(old, brep, metadata)
@@ -130,6 +133,7 @@ def main():
     parser.add_argument('--update', action='store_true', help='Refresh an active draft revision')
     parser.add_argument('--keep-geometry', action='store_true', help='Attach schematics while preserving assembly geometry')
     parser.add_argument('--refresh-details', action='store_true', help='Refresh rendering details from the same immutable native source')
+    parser.add_argument('--exclude', action='append', default=[], metavar='REF', help='Leave out the 3D model of a separately fitted component; repeat for several')
     args = parser.parse_args()
     board = project_board(args.project, check_revision=not args.ref)
     name = (board.parent.name if board.stem.startswith(board.parent.name + '-') else board.stem).removeprefix('v0-')
@@ -164,7 +168,7 @@ def main():
             print('Unchanged:', folder, ref or revision(board))
             continue
         with tempfile.TemporaryDirectory(prefix='asius-kicad-') as temp:
-            options = dict(name=name, output=Path(temp))
+            options = dict(name=name, output=Path(temp), exclude=tuple(args.exclude))
             exported = historical_project(board, ref, **options) if ref else export_project(board, **options)
             write_revision(exported / 'board.brep.zip', folder / exported.name,
                            update=args.update, keep_geometry=args.keep_geometry, refresh_details=args.refresh_details)

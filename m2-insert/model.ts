@@ -6,7 +6,7 @@ import { item } from '../src/bom.ts'
 await init()
 
 export const descriptor = {
-  id: 'insert:M2-OD3.2-L3', name: 'M2 insert - OD3.2 × 3 mm', project: 'm2-insert',
+  id: 'threaded-insert-m2-3-3.2', name: 'M2 heat-set insert - OD3.2 × 3 mm', project: 'm2-insert',
 }
 
 // Purchased insert envelope, matching the native assembly. Thread and knurl are simplified.

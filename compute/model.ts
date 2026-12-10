@@ -4,10 +4,12 @@ import { init, colorShape, type AnyShape } from 'brepjs'
 import { box, cylinder, cone, prism, union, cut, round, clean, placed } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
 import { blackPlastic, blueThermalPad } from '../src/materials.ts'
-import { item } from '../src/bom.ts'
+import { item, buildStep } from '../src/bom.ts'
 import screw from '../screw/model.ts'
 import fanConnector from '../molex-51021-0400/model.ts'
-import { mountingScrews } from '../fan-mount/model.ts'
+import { mountingScrews, fanItems } from '../fan-mount/model.ts'
+import { heatsinkItems } from '../heatsink/model.ts'
+import { spacerItem as usbCSpacerItem } from '../usb-c/spacer/model.ts'
 import * as sketch from './profiles.ts'
 import { component as external_dragon, withFactoryPorts } from "../dragon-q6a/model.ts"
 import { component as external_panda_rev_a } from "../panda/rev-a/model.ts"
@@ -18,8 +20,13 @@ await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
 export const nativeParts = ["G00015", "G01477", "G01402", "G01361", "G00002", "G01476", "USBCSpacer", "HeatsinkPandaScrew0", "HeatsinkPandaScrew1", "HeatsinkDragonScrew0", "HeatsinkDragonScrew1", "HeatsinkSpacer1", "HeatsinkSpacer2", "DragonThermalPad"] as const
 
-/** `panda` replaces Panda rev A; it returns the board in the installed v0 frame. */
-function construct(selected?: string, stockPorts = false, panda?: () => AnyShape) {
+/** Build steps of the compute module: rev A (Panda rev A, USB-C rev A) and the shipping v0 (`v0-compute`, Panda rev B, USB-C rev B). */
+export const computeSteps = { a: { id: 'v0-compute-rev-a', name: 'Compute module rev A' }, b: { id: 'v0-compute', name: 'Compute module' } }
+
+/** `panda` replaces Panda rev A; it returns the board in the installed v0 frame.
+ * `usbC` returns the USB-C board with its posts in the saved USB-C datum; the default is rev A.
+ * `step` names the build step of the module; the robotics module has none. */
+function construct(selected?: string, stockPorts = false, panda?: () => AnyShape, usbC: () => AnyShape = () => external_usb_c_rev_a("board"), step: { id: string; name: string } | null = computeSteps.a) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
   using s1074 = stockPorts ? withFactoryPorts() : external_dragon("G00015")
@@ -30,7 +37,7 @@ function construct(selected?: string, stockPorts = false, panda?: () => AnyShape
   // CN1 in the saved Panda rev-A datum. The 53398/51021 pair has a 5.7 mm mated height.
   using plugAtHeader = placed(cablePlug, { position: [-2, 23.25, -3.81], quaternion: [0, Math.SQRT1_2, -Math.SQRT1_2, 0] })
   using fittedPlug = placed(plugAtHeader, { position: [-2.000000000000001, 0.24176897590069088, 31.215584821160366], quaternion: [-6.123233995736766e-17, 1.0, 0.0, 0.0] })
-  using s1078 = external_usb_c_rev_a("board")
+  using s1078 = usbC()
   using s1079 = placed(s1078, {"position": [35.10000000000001, 4.4417689759008345, 43.21558482116036], "quaternion": [0.7071067811865476, -0.7071067811865475, 0.0, 0.0]})
   using s1080 = external_ufs("ufs")
   using s1081 = placed(s1080, {"position": [3.8, 0.4417689759006907, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
@@ -83,7 +90,7 @@ function construct(selected?: string, stockPorts = false, panda?: () => AnyShape
   using s1128 = clean(s1127)
   using s1129 = cut(s1125, s1128)
   using fanScrews = mountingScrews()
-  using s1130 = assembly({ Fan: s1083, Clip: item(colorShape(s1129, blackPlastic), { id: 'fan-mount', name: 'fan-mount', project: 'fan-mount' }), Screws: fanScrews })
+  using s1130 = assembly({ Fan: s1083, Clip: item(colorShape(s1129, blackPlastic), fanItems.clip), Screws: fanScrews })
   using s1131 = placed(s1130, {"position": [-0.020116, -0.02395702409930941, 40.11558482116036], "quaternion": [0.08315149122450696, 0.7022007045760784, -0.7022007045760782, -0.08315149122450702]})
   using s1132 = prism(sketch.profile194, [0.0, 0.0, 2.0])
   using s1133 = union([s1132])
@@ -212,23 +219,25 @@ function construct(selected?: string, stockPorts = false, panda?: () => AnyShape
     "HeatsinkSpacer2": colorShape(s1264, [0.5215686274509804, 0.5333333333333333, 0.5490196078431373, 1]),
     "DragonThermalPad": colorShape(s1266, blueThermalPad),
   }
-  for (const [name, shape] of Object.entries(parts)) {
-    if ((name.startsWith('Heatsink') && !name.includes('Screw')) || name === 'G01476') {
-      item(shape, { id: 'v0:' + name, name: name === 'G01476' ? 'Heatsink' : name, project: name.includes('Screw') ? 'screw' : 'heatsink' })
-    }
-  }
+  item(parts.G01476, heatsinkItems.heatsink)
+  item(parts.HeatsinkSpacer1, heatsinkItems.spacer)
+  item(parts.HeatsinkSpacer2, heatsinkItems.spacer)
+  item(parts.DragonThermalPad, heatsinkItems.thermalPad)
   if (selected) {
     if (!(selected in parts)) throw Error('Unknown compute part: ' + selected)
     return assembly({ [selected]: parts[selected as keyof typeof parts] })
   }
-  return assembly({
+  // The fan build step: fan, clip, three screws, and the cable plug.
+  using fan = buildStep(assembly({ ...parts.G00002.cadParts, Connector: fittedPlug }), fanItems.step)
+  const module = assembly({
       Dragon: parts.G00015, Panda: parts.G01477, UFS: parts.G01361,
-      'Fan mount': { ...parts.G00002.cadParts, Connector: fittedPlug },
+      'Fan mount': fan,
       Heatsink: { Heatsink: parts.G01476, Spacer1: parts.HeatsinkSpacer1, Spacer2: parts.HeatsinkSpacer2,
         PandaScrew1: parts.HeatsinkPandaScrew0, PandaScrew2: parts.HeatsinkPandaScrew1,
         DragonScrew1: parts.HeatsinkDragonScrew0, DragonScrew2: parts.HeatsinkDragonScrew1, 'Thermal pad': parts.DragonThermalPad },
-      ...(stockPorts ? {} : { 'USB-C': parts.G01402, 'USB-C spacer': item(parts.USBCSpacer, { id: 'usb-c/spacer', name: 'usb-c/spacer', project: 'usb-c/spacer' }) }),
+      ...(stockPorts ? {} : { 'USB-C': parts.G01402, 'USB-C spacer': item(parts.USBCSpacer, usbCSpacerItem) }),
   })
+  return step ? buildStep(module, step) : module
 }
 
 function oriented(selected?: string) {
@@ -239,7 +248,7 @@ export default function build() { return oriented() }
 export function part(name: string) { return oriented(name) }
 
 // The robotics enclosure uses the unrotated v0 mounting datum.
-export function roboticsCompute() { return construct(undefined, true) }
+export function roboticsCompute() { return construct(undefined, true, undefined, undefined, null) }
 
-/** V0 rev B: the same module with another Panda, in the unrotated v0 mounting datum. */
-export function computeWithPanda(panda: () => AnyShape) { return construct(undefined, false, panda) }
+/** V0 rev B: the same module with other Panda and USB-C boards, in the unrotated v0 mounting datum. */
+export function computeWithBoards(panda: () => AnyShape, usbC: () => AnyShape) { return construct(undefined, false, panda, usbC, computeSteps.b) }

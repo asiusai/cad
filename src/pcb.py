@@ -70,8 +70,9 @@ def source_hashes(files, root):
             for path in files}
 
 
-def step_archive(step, archive, provenance):
-    """Preserve STEP instance placements and face colors in a compact BREP archive."""
+def step_archive(step, archive, provenance, exclude=()):
+    """Preserve STEP instance placements and face colors in a compact BREP archive.
+    `exclude` lists reference designators whose 3D models stay out, for parts fitted separately."""
     from OCP.BRep import BRep_Builder
     from OCP.BRepCheck import BRepCheck_Analyzer
     from OCP.BRepTools import BRepTools
@@ -136,9 +137,13 @@ def step_archive(step, archive, provenance):
                 return [rgb.Red(), rgb.Green(), rgb.Blue(), rgba.Alpha()]
         return default
 
-    leaves = []
+    leaves, excluded = [], set()
 
     def collect(label, frame):
+        name = TDataStd_Name()
+        if exclude and label.FindAttribute(TDataStd_Name.GetID_s(), name) and name.Get().ToExtString() in exclude:
+            excluded.add(name.Get().ToExtString())
+            return
         frame = frame * shapes.GetLocation_s(label)
         target = label
         if shapes.IsReference_s(label):
@@ -153,6 +158,8 @@ def step_archive(step, archive, provenance):
     roots = TDF_LabelSequence(); shapes.GetFreeShapes(roots)
     for index in range(1, roots.Length() + 1):
         collect(roots.Value(index), TopLoc_Location())
+    if excluded != set(exclude):
+        raise ValueError('Excluded components not in the STEP export: ' + ', '.join(sorted(set(exclude) - excluded)))
     masks = [shapes.GetShape_s(target).Moved(frame) for target, frame in leaves if board_layer(target) == 'soldermask']
 
     def walk(target, frame):
@@ -213,13 +220,13 @@ def step_archive(step, archive, provenance):
         brep_path = Path(temp) / 'board.brep'; BRepTools.Write_s(root, str(brep_path)); brep = brep_path.read_bytes()
     metadata = dict(geometry_sha256=hashlib.sha256(brep).hexdigest(), face_materials=material_by_face,
                     materials=[{'pbrMetallicRoughness': {'baseColorFactor': value}} for value in palette], kicad=provenance,
-                    face_layers=face_layers, board_bounds=board_bounds)
+                    face_layers=face_layers, board_bounds=board_bounds, excluded_components=sorted(exclude))
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as output:
         output.writestr('geometry.brep', brep)
         output.writestr('metadata.json', json.dumps(metadata))
 
 
-def export_project(board, *, name, output, source_root=ROOT, ref=None):
+def export_project(board, *, name, output, source_root=ROOT, ref=None, exclude=()):
     board = project_board(board)
     files, _ = source_files(board, source_root)
     hashes = source_hashes(files, source_root)
@@ -233,11 +240,11 @@ def export_project(board, *, name, output, source_root=ROOT, ref=None):
                       export_format=EXPORT_FORMAT, copper_finish=finish[1] if finish else None, preserved_geometry=False,
                       kicad_version=run(['kicad-cli', '--version'], capture_output=True).stdout.strip(),
                       datum='KiCad absolute XY, Z at PCB bottom')
-    step_archive(folder / 'board.step', folder / 'board.brep.zip', provenance)
+    step_archive(folder / 'board.step', folder / 'board.brep.zip', provenance, exclude)
     return folder
 
 
-def historical_project(board, ref, *, name, output):
+def historical_project(board, ref, *, name, output, exclude=()):
     repo = ROOT / 'kicad'
     commit = run(['git', '-C', repo, 'rev-parse', '--verify', ref + '^{commit}'], capture_output=True).stdout.strip()
     canonical = lambda name: re.sub(r'-v\d+$', '', name.removeprefix('v0-'))
@@ -262,4 +269,4 @@ def historical_project(board, ref, *, name, output):
                 if not target.is_relative_to(destination) or (entry.external_attr >> 16) & 0o170000 == 0o120000:
                     raise ValueError('Unsafe historical source path')
             source.extractall(destination)
-        return export_project(destination / path, name=name, output=output, source_root=root, ref=ref + '@' + commit)
+        return export_project(destination / path, name=name, output=output, source_root=root, ref=ref + '@' + commit, exclude=exclude)

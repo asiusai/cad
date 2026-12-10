@@ -18,12 +18,13 @@ cad/
     pcb/rev-a/model.ts
     case/model.ts
   usb-c/pcb/rev-a/model.ts
+  usb-c/pcb/rev-b/model.ts
   usb-c/spacer/model.ts
   mount/model.ts
   noctua-nf-a4x10-5v-pwm/model.ts
   v0/model.ts
   v0/case.ts              Case bottom, case top, and diffuser parts
-  v0-rev-b/model.ts       V0 with Panda rev B and the GNSS shield board
+  v0-rev-b/model.ts       V0 with Panda rev B, USB-C rev B, and the GNSS shield board
   harnesses/toyota-a/project.ts
   components/ul1007-26awg/part.ts
   build/
@@ -92,6 +93,7 @@ export default {
 ```
 
 Nested quantities multiply. BOM rows retain their units. Add a `project` link only when a part has a model or useful documentation in a published project.
+A part with `components` is a build step (for example `connector-toyota-a`). The flat BOM lists the parts inside it.
 Publishing generates an SVG assembly overview when no `schematic.svg` exists.
 All 44 harnesses have parts lists. 43 also include comma's reference wiring drawings, converted to `schematic.svg` without changing connections. Each definition records the pinned upstream source and original PDF checksum. The Files tab links to that source.
 OBD-II has an assembly overview and is marked incomplete because its matching wiring diagram is missing. Reference drawings do not confirm a locally built harness or reconcile every Ops BOM line. Do not infer connections from quantities or wire colors.
@@ -136,15 +138,34 @@ Copies, assembly instances, and placements preserve item identity.
 The BOM counts physical instances, includes project links, and exports CSV.
 Populated PCBs count as assemblies. Inspection references remain separate from exported parts.
 
+## BOM and part IDs
+
+An item ID is the Asius Ops part ID of the part. Ops IDs use letters, digits, dots, hyphens, and underscores.
+Use the ID that Ops already has. A new part gets a new ID in the same style. A new PCB revision gets `<family>-rev-<x>`, for example `v0-usb-c-rev-b`.
+`item()` marks a purchased or made part. It counts as one part, also when it has many solids (`dragon-q6a-8gb`).
+`buildStep()` marks an assembly that is built from the items inside it, for example `v0-cam-road` or `v0-usb-c`. It must contain an assembly.
+The flat BOM (viewer and CSV) lists the items inside build steps. `bomLevels()` gives the multi-level BOM: each build step with its direct items and steps, per unit of the step.
+`bun src/bom-export.ts <project>[=<root>]...` prints the multi-level BOM as JSON. `<root>` names the top assembly of a model project, for example `v0-rev-b=asius-v0`.
+Shapes without an item and items with an invalid ID are problems. A sync does not take their lines.
+Part identities, specifications, quantities, units, and assembly notes go here. Costs, suppliers, stock, and purchase notes do not.
+
 `usb-c/spacer` and `fan-mount` export their designed parts and show their purchased mating components as inspection references.
 `dragon-q6a` has one `factoryComponents` toggle for USB-A, Ethernet, NVMe, AUX, HDMI, RTC, and PoE.
 Its default retains the saved Asius population. Other components stay fixed.
 All screw drives are T6, with countersunk or domed heads. The M2 domed heads are 3.5 mm wide and 1.1 mm high. Threads are simplified.
 Countersunk lengths include the head; domed lengths are measured under the head.
 The fan mount shows three M2 × 4 mm countersunk screws as references; compute and V0 include them as physical BOM items.
-V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. V0 rev B uses M2 × 10 mm case screws. The case has flat head seats and blind screw-tip clearance below the camera inserts.
+V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. V0 rev B also uses M2 × 8 mm case screws, on seats 2 mm higher. The case has flat head seats and blind screw-tip clearance below the camera inserts.
+Each camera has one M2 × 4 mm countersunk lens-fixing screw in the radial tapped hole of the holder barrel (`lens-mount` `setScrewHeight`, on the holder +Y side; the side is not verified). The tip touches the lens thread, so the head stands off the barrel.
+In V0, each camera build step holds its PCB, flex, holder, lens, lens-fixing screw, and four M2 × 6 mm screws (two into the holder, two into the case).
+The case build step (`fitCase` in `v0/case.ts`) holds the case parts, the diffusers, the IR windows, and the ten heat-set inserts. The case screws belong to the top assembly.
+V0 rev B is the shipping BOM: its steps are `v0-case` (shells `v0-case-bottom-rev-b`, `v0-case-top-rev-b`) and `v0-compute`. V0 has the steps `v0-case-rev-a` (shells `v0-case-bottom`, `v0-case-top`) and `v0-compute-rev-a`.
+The compute module holds the fan build step `v0-fan` (fan, clip, three screws, cable plug). The robotics module has no compute step.
 Panda rev A contains a populated PCB and a separately fitted AS01508MS-SC14-WP speaker. Its source snapshot excludes LS1 to avoid counting the speaker twice; use `--keep-geometry` when refreshing its schematic.
 USB-C rev A contains a populated PCB, 13 generic signal pins, and four Mill-Max 9022 ground pins. Signal pins use a simple straight envelope and are cut to fit. Pins have separate project links and BOM quantities. Its PCB snapshot excludes J3; use `--keep-geometry` when refreshing its schematic.
+USB-C rev B has the same posts at the same J3 positions. Its export leaves out the J3 model: `bun run kicad ../kicad/usb-c --exclude J3`. The model moves the export into the rev A board datum, so compute uses one placement for both.
+USB-C rev A is the build step `v0-usb-c`: the PCBA `v0-usb-c-pcba` with the soldered pins. Rev B is `v0-usb-c-rev-b` with `v0-usb-c-pcba-rev-b`. Both use the spacer `v0-usb-c-spacer`.
+The GNSS antenna board (`antenna/rev-a`) is the build step `v0-gnss`: the PCBA `v0-antenna` (board and U.FL connector J1) and the Bat Wireless BWGNSCNX25-25W4 patch, soldered on by hand. The model splits the KiCad export: solids above the board top are the patch.
 The fan cable plug contains one Molex 51021-0400 housing and four 50079-8100 contacts. The housing uses the manufacturer STEP model; crimped contact details are simplified from the manufacturer drawing.
 
 ## KiCad revisions
@@ -159,12 +180,13 @@ If KiCad exports intersecting void wires in a thin copper layer, the importer re
 Historical revisions remain immutable. `--refresh-details --ref <tag>` refreshes their rendering from the same native commit.
 For saved assemblies with separate hand-fitted components, this refresh replaces only added surface details. It retains the original solids, placements, and component exclusions. Repeated refreshes do not accumulate layers.
 `--keep-geometry` updates schematics and provenance while retaining an existing assembly snapshot.
+`--exclude REF` leaves out the 3D model of a separately fitted part, for example a header that the model adds as separate pins. Repeat it for several parts. The snapshot records the excluded references.
 Do not use it when the requested correction changes component placement.
 
 Native schematic and PCB revision letters must match. A new revision letter requires an explicit user request.
 The `compute` project owns V0’s complete compute assembly, including its thermal pad, spacers, fan mount, and screws.
 The standalone module is flipped around X. V0 rotates it back 180 degrees, preserving its installed placement.
-Both use Panda rev A. V0 rev B uses Panda rev B (`panda/rev-b`) and the GNSS shield board (`antenna/rev-a`); `v0/case.ts` takes the shield values from `v0-rev-b/antenna.ts` and the bottom-shell changes from `v0-rev-b/bottom.ts`.
+Both use Panda rev A. V0 rev B uses Panda rev B (`panda/rev-b`), USB-C rev B (`usb-c/pcb/rev-b`), and the GNSS shield board (`antenna/rev-a`); `v0/case.ts` takes the shield values from `v0-rev-b/antenna.ts` and the bottom-shell changes from `v0-rev-b/bottom.ts`.
 Cam1 and Cam23 retain their installed bends, gold contacts, and polarity marks for the V0 assembly.
 Their default revision views show the manufactured flat boards.
 

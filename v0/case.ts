@@ -2,7 +2,9 @@
 import { init, colorShape, type AnyShape } from 'brepjs'
 import { blackPlastic, greenDiffuser } from '../src/materials.ts'
 import { box, cylinder, cone, prism, compound, union, cut, common, round, matrix, loft, clean, move, placed, revolve } from '../src/geometry.ts'
-import { assembly } from '../src/assembly.ts'
+import { assembly, type Assembly } from '../src/assembly.ts'
+import { item, buildStep } from '../src/bom.ts'
+import type { Components } from '../src/model.ts'
 import { computeOpenings } from './compute-openings.ts'
 import * as sketch from './profiles.ts'
 import { chamferWhere } from '../src/sketch.ts'
@@ -29,6 +31,22 @@ export type Shield = {
   /** Changes to the finished bottom shell for another Panda, or null. */
   bottom: (shell: AnyShape) => AnyShape | null
 }
+/** Ops part IDs of the case parts. The case build step holds them and the heat-set inserts (see v0/parts.ts).
+ * Rev A is the saved v0 case. Rev B (with a shield) has other shells and is the case of the shipping v0 (`v0-case`). */
+export const caseItems = {
+  steps: { a: { id: 'v0-case-rev-a', name: 'Case rev A' }, b: { id: 'v0-case', name: 'Case' } },
+  shells: {
+    a: { bottom: { id: 'v0-case-bottom', name: 'Case bottom rev A', project: 'v0', type: '3dprint' }, top: { id: 'v0-case-top', name: 'Case top rev A', project: 'v0', type: '3dprint' } },
+    b: { bottom: { id: 'v0-case-bottom-rev-b', name: 'Case bottom rev B', project: 'v0-rev-b', type: '3dprint' }, top: { id: 'v0-case-top-rev-b', name: 'Case top rev B', project: 'v0-rev-b', type: '3dprint' } },
+  },
+  diffuser: { id: 'clarex-dr-40sx-diffuser-21x9x1', name: 'CLAREX DR-40SX diffuser, 21 x 9 x 1 mm' },
+  irWindow: { id: 'ir-window-4x4x0.5', name: 'IR window, 4 x 4 x 0.5 mm, cut from IR plastic sheet' },
+}
+/** The case build step `step`: the case parts and the heat-set inserts of `hardware` (v0/parts.ts). Also returns the other hardware groups. */
+export function fitCase(shells: Assembly, hardware: Assembly, step: { id: string; name: string }) {
+  const { 'Case inserts': inserts, ...groups } = hardware.cadParts
+  return { shell: buildStep(assembly({ ...shells.cadParts, Inserts: inserts as Components }), step), groups }
+}
 /** Saved v0 lid posts: 0.3 mm above the Dragon, 0.6 mm end bevels, domed screw heads on flat seats. */
 const savedPosts = { bottom: 45.11558482116037, bevel: 0.6, bevelRadius: 2.4, seat: 48.835584721160366 }
 /** Move the front edge of a saved roof outline or edge selector by `shift`, and shorten the two side edges to match. */
@@ -36,6 +54,8 @@ const shiftFront = (value: any, front: number, side: number, shift: number): any
   : typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, v]) => [key, shiftFront(v, front, side, shift)]))
   : Math.abs(value - front) < 1e-9 ? value + shift : Math.abs(value - side) < 1e-9 ? value - shift : value
 export default function build(selected?: string, shield?: Shield) {
+  // A case with a shield is the rev B case.
+  const shells = shield ? caseItems.shells.b : caseItems.shells.a
   const roofLift = shield?.roofLift ?? 0, railSkin = shield?.railSkin ?? 1
   const posts = shield ? { bottom: shield.postBottom, bevel: 0.3, bevelRadius: 2.7, seat: shield.screwSeat } : savedPosts
   const postTop = 52.92625881029645 + roofLift, boreTop = 54.82625881029644 + roofLift
@@ -859,12 +879,12 @@ export default function build(selected?: string, shield?: Shield) {
   using s1076 = union([BottomChanged ?? BottomLighting, TipClipRidges])
   using BottomClipped = clean(s1076)
   const parts = {
-    "Extrude105_left_led": colorShape(DiffuserRoad, greenDiffuser),
-    "Extrude105_right_led": colorShape(DiffuserWide, greenDiffuser),
-    "IRSheetRoad": colorShape(IRSheetSourceRoad, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]),
-    "IRSheetWide": colorShape(IRSheetSourceWide, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]),
-    "CameraSupportBottom": colorShape(BottomClipped, blackPlastic),
-    "Chamfer11_top": colorShape(LidClipped, blackPlastic),
+    "Extrude105_left_led": item(colorShape(DiffuserRoad, greenDiffuser), caseItems.diffuser),
+    "Extrude105_right_led": item(colorShape(DiffuserWide, greenDiffuser), caseItems.diffuser),
+    "IRSheetRoad": item(colorShape(IRSheetSourceRoad, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]), caseItems.irWindow),
+    "IRSheetWide": item(colorShape(IRSheetSourceWide, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]), caseItems.irWindow),
+    "CameraSupportBottom": item(colorShape(BottomClipped, blackPlastic), shells.bottom),
+    "Chamfer11_top": item(colorShape(LidClipped, blackPlastic), shells.top),
   }
   if (selected) {
     if (!(selected in parts)) throw Error("Unknown V0 part: " + selected)

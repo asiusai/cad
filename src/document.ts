@@ -24,9 +24,11 @@ export function documentProject(definition: Definition) {
     if (!Number.isFinite(quantity) || quantity <= 0) throw Error('Invalid quantity: ' + part.id)
     active.add(part)
     try {
+      // A part with components is a build step: Ops keeps it as a sub-assembly with its own BOM.
       return { id, name: part.name, quantity, note, project: part.project,
-        ...(part.components ? { children: part.components.map((entry, index) => visit(entry.part, `${id}/${index}`, entry.quantity, entry.note)) }
-          : { item: { id: part.id, name: part.name, project: part.project, unit: part.unit || 'pcs' } }),
+        ...(part.components ? { item: { id: part.id, name: part.name, project: part.project, type: part.kind || 'assembly', build: true as const },
+          children: part.components.map((entry, index) => visit(entry.part, `${id}/${index}`, entry.quantity, entry.note)) }
+          : { item: { id: part.id, name: part.name, project: part.project, unit: part.unit || 'pcs', type: part.kind || 'component' } }),
       }
     } finally { active.delete(part) }
   }

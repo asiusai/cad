@@ -36,7 +36,7 @@ const patchGap = 0.2, guideSkin = 0.5
 export const roofLift = patchTop + patchGap + guideSkin - guide
 /** The rail ribs rest on the board and clamp it: the plastic below each side track fills the rise. */
 export const railSkin = trackFloor + roofLift - boardTop
-/** Case-screw head seat: the M2 x 10 mm screw tip reaches the same depth as the v0 M2 x 8 mm screw. */
+/** Case-screw head seat, 2 mm above v0. An M2 x 10 mm screw tip would reach the v0 depth; the M2 x 8 mm screw goes 0.78 mm into the insert. */
 export const screwSeat = 48.835584721160366 + 2
 
 /** Pocket in the roof over the patch (0.5 mm margin) and a deeper relief over the pin joint. The pocket starts at the board,

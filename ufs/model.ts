@@ -6,4 +6,4 @@ await initializeGeometry()
 export default function build() { return component("G01361") }
 
 /** Reuse a saved PCB or purchased instance in its original datum. */
-export function component(name: keyof typeof geometry) { return importGeometry(geometry[name], { id: "ufs", name: "ufs", project: "ufs" }) }
+export function component(name: keyof typeof geometry) { return importGeometry(geometry[name], { id: "radxa-ufs", name: "Radxa UFS storage", project: "ufs", type: "storage" }) }

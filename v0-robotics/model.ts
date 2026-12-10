@@ -61,14 +61,20 @@ export default function build(p = params.values) {
   using top = lid()
   using installed = roboticsCompute()
   using hardware = v0Parts()
-  const original = hardware.cadParts.Cameras as Record<Camera, Components>
-  using road = flatCamera('Road', original.Road)
-  using wide = flatCamera('Wide', original.Wide)
-  using cabin = flatCamera('Cabin', original.Cabin)
+  // The v0 cameras are build steps, and their case inserts are in the v0 case. Here each camera keeps its two inserts.
+  const original = (hardware.cadParts.Cameras as Assembly).cadParts as Record<Camera, Assembly>
+  const inserts = hardware.cadParts['Case inserts'] as Components
+  const withInserts = (name: Camera) => ({ ...original[name].cadParts, Insert1: inserts[`${name}Insert1`]!, Insert2: inserts[`${name}Insert2`]! })
+  using road = flatCamera('Road', withInserts('Road'))
+  using wide = flatCamera('Wide', withInserts('Wide'))
+  using cabin = flatCamera('Cabin', withInserts('Cabin'))
   using roadWindows = lighting('Road', p.indication)
   using wideWindows = lighting('Wide', p.indication)
   using cabinWindows = lighting('Cabin', p.indication)
-  const fasteners = hardware.cadParts['Case fasteners'] as Components
+  const fasteners: Components = {
+    ...Object.fromEntries([0, 1, 2, 3].map((i) => [`Insert${i}`, inserts[`CaseInsert${i}`]!])),
+    ...(hardware.cadParts['Case fasteners'] as Components),
+  }
   const relocated: Pose = { position: [computeSeats[1][0] - 34.9722870501, computeSeats[1][1] + 23.5940693025, 0], quaternion: [0, 0, 0, 1] }
   using insert = placed(fasteners.Insert1 as AnyShape, relocated)
   using screw = placed(fasteners.Screw1 as AnyShape, relocated)

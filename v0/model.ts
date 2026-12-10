@@ -1,7 +1,7 @@
 export const kind = 'assembly'
 import { assembly } from '../src/assembly.ts'
 import { placed } from '../src/geometry.ts'
-import caseParts from './case.ts'
+import caseParts, { caseItems, fitCase } from './case.ts'
 import hardware from './parts.ts'
 import compute, { nativeParts as computeParts, part as computePart } from '../compute/model.ts'
 export { source } from './case.ts'
@@ -24,7 +24,9 @@ export default function build() {
   using shells = caseParts()
   using components = hardware()
   using module = installedCompute()
-  return assembly({ Case: shells, Compute: module, ...components.cadParts })
+  const { shell, groups } = fitCase(shells, components, caseItems.steps.a)
+  using fitted = shell
+  return assembly({ Case: fitted, Compute: module, ...groups })
 }
 
 export function part(name: string) {

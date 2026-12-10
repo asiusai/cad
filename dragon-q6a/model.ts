@@ -42,7 +42,7 @@ export function withFactoryPorts() {
 /** Default populated board in the original assembly datum. */
 export function component(name: 'G00015') {
   if (name !== 'G00015') throw Error('Unknown Dragon component: ' + name)
-  return item(build(), { id: 'dragon-q6a', name: 'dragon-q6a', project: 'dragon-q6a' })
+  return item(build(), { id: 'dragon-q6a-8gb', name: 'Radxa Dragon Q6A', project: 'dragon-q6a', type: 'board' })
 }
 export function part(name: 'G00015', p = params.values) {
   if (name !== 'G00015') throw Error('Unknown Dragon part: ' + name)

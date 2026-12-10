@@ -1,7 +1,7 @@
 import type { Definition } from '../../src/document.ts'
 
 export default {
-  "id": "GT25-16DS-HU/R",
+  "id": "GT25-16DS-HU-R",
   "name": "GT25-16DS-HU/R",
   "kind": "component",
   "unit": "pcs",
