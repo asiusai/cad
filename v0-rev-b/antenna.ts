@@ -2,12 +2,12 @@
 // Notches in the board give access to the Dragon camera connectors J7, J16 and J14.
 // The patch sets the roof rise. The mount-rail ribs of the lid rest on the board.
 // The native PCB is kicad/antenna; this file places its export and sets the case envelope.
-import { init, colorShape } from 'brepjs'
-import { box, cylinder, cut, compound, placed } from '../src/geometry.ts'
+import { init } from 'brepjs'
+import { box, cylinder, compound, placed } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
-import { item } from '../src/bom.ts'
 import { computeHoles, type Shield } from '../v0/case.ts'
 import { component as antennaBoard } from '../antenna/rev-a/model.ts'
+import buildSpacer, { params as spacerParams } from '../antenna/spacer/model.ts'
 import bottom from './bottom.ts'
 await init()
 
@@ -15,9 +15,9 @@ await init()
 const dragonTop = 44.815584821160364
 /** Top of the cabin camera flex and its printed polarity mark, which lie on the UFS module. The board rests on them. */
 const flexTop = 47.978584821160375
-/** Round spacers on the case screws, fitted by hand: they fill the gap from the Dragon to the board (about 3.15 mm). */
-export const spacer = { height: flexTop - dragonTop, outer: 4.5, inner: 2.3 }
-export const boardBottom = dragonTop + spacer.height
+/** Printed spacers (`antenna/spacer`) on the case screws, fitted by hand: they fill the gap from the Dragon to the board (about 3.16 mm). */
+const spacerHeight = flexTop - dragonTop
+export const boardBottom = dragonTop + spacerHeight
 /** The KiCad export draws the 0.6 mm board with copper and mask from Z=-0.05 to 0.58, the patch adhesive from 0.615,
  * the ceramic top at 4.715 and the pin joint up to 5.015. Its bottom face sits on the spacers. */
 const exportBottom = -0.05, exportTop = 0.58
@@ -36,7 +36,7 @@ const patchGap = 0.2, guideSkin = 0.5
 export const roofLift = patchTop + patchGap + guideSkin - guide
 /** The rail ribs rest on the board and clamp it: the plastic below each side track fills the rise. */
 export const railSkin = trackFloor + roofLift - boardTop
-/** Case-screw head seat, 2 mm above v0. An M2 x 10 mm screw tip would reach the v0 depth; the M2 x 8 mm screw goes 0.78 mm into the insert. */
+/** Case-screw head seat, 2 mm above v0. The M2 x 10 mm case screws reach the v0 depth in the inserts. */
 export const screwSeat = 48.835584721160366 + 2
 
 /** Pocket in the roof over the patch (0.5 mm margin) and a deeper relief over the pin joint. The pocket starts at the board,
@@ -49,14 +49,8 @@ export const patchRelief = () => {
 }
 export const shield: Shield = { roofLift, railSkin, postBottom: boardTop, screwSeat, patchPad: () => null, patchRelief, bottom }
 
-const brass = [0.78, 0.66, 0.36, 1]
-/** One loose M2 spacer between the Dragon and the shield board. */
-function spacerAt([x, y]: [number, number]) {
-  using tube = cylinder(spacer.outer / 2, spacer.height, [x, y, dragonTop])
-  using bore = cylinder(spacer.inner / 2, spacer.height + 0.2, [x, y, dragonTop - 0.1])
-  const shape = cut(tube, bore)
-  return item(colorShape(shape, brass), { id: 'spacer-m2-3.15', name: 'Spacer M2 x 3.15 mm' })
-}
+/** One loose printed spacer between the Dragon and the shield board. */
+const spacerAt = ([x, y]: [number, number]) => buildSpacer({ ...spacerParams.values, height: spacerHeight }, [x, y, dragonTop])
 
 /** The KiCad export uses board coordinates (X, -Y). Board point (100, 100) is the v0 origin. */
 export default function build() {

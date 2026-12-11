@@ -20,6 +20,7 @@ cad/
   usb-c/pcb/rev-a/model.ts
   usb-c/pcb/rev-b/model.ts
   usb-c/spacer/model.ts
+  antenna/spacer/model.ts
   mount/model.ts
   noctua-nf-a4x10-5v-pwm/model.ts
   v0/model.ts
@@ -165,7 +166,7 @@ Panda rev A contains a populated PCB and a separately fitted AS01508MS-SC14-WP s
 USB-C rev A contains a populated PCB, 13 generic signal pins, and four Mill-Max 9022 ground pins. Signal pins use a simple straight envelope and are cut to fit. Pins have separate project links and BOM quantities. Its PCB snapshot excludes J3; use `--keep-geometry` when refreshing its schematic.
 USB-C rev B has the same posts at the same J3 positions. Its export leaves out the J3 model: `bun run kicad ../kicad/usb-c --exclude J3`. The model moves the export into the rev A board datum, so compute uses one placement for both.
 USB-C rev A is the build step `v0-usb-c`: the PCBA `v0-usb-c-pcba` with the soldered pins. Rev B is `v0-usb-c-rev-b` with `v0-usb-c-pcba-rev-b`. Both use the spacer `v0-usb-c-spacer`.
-The GNSS antenna board (`antenna/rev-a`) is the build step `v0-gnss`: the PCBA `v0-antenna` (board and U.FL connector J1) and the Bat Wireless BWGNSCNX25-25W4 patch, soldered on by hand. The model splits the KiCad export: solids above the board top are the patch.
+The GNSS antenna board (`antenna/rev-a`) is the build step `v0-gnss`: the PCBA `v0-antenna` (board and U.FL connector J1) and the Bat Wireless BWGNSCNX25-25W4 patch, soldered on by hand. The model splits the KiCad export: solids above the board top are the patch. Four printed spacers `v0-antenna-spacer` (`antenna/spacer`) hold the board above the Dragon.
 The fan cable plug contains one Molex 51021-0400 housing and four 50079-8100 contacts. The housing uses the manufacturer STEP model; crimped contact details are simplified from the manufacturer drawing.
 
 ## KiCad revisions

@@ -45,6 +45,7 @@ const stocked: Record<string, string> = {
   'M2x4-countersunk-d4-h1': 'screw-m2-t6-4mm',
   'M2x6-domed-d3.5-h1.1': 'screw-m2-t6-6mm',
   'M2x8-domed-d3.5-h1.1': 'screw-m2-t6-8mm',
+  'M2x10-domed-d3.5-h1.1': 'screw-m2-t6-10mm',
 }
 
 function domedHead(radius: number, height: number) {

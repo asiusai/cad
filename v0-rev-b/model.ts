@@ -18,8 +18,8 @@ const pandaPose = { position: [59.955, 47.52177, 31.215584821160366] as [number,
 
 export default function build() {
   using shells = caseParts(undefined, shield)
-  // M2 x 8 mm case screws through the lid posts, the shield board and the spacers. The seat is 2 mm above v0, so the tips stop 2 mm higher in the inserts.
-  using components = hardware(undefined, { length: 8, seat: screwSeat })
+  // M2 x 10 mm case screws through the lid posts, the shield board and the spacers. The seat is 2 mm above v0, so the tips reach the v0 depth.
+  using components = hardware(undefined, { length: 10, seat: screwSeat })
   using module = computeWithBoards(() => {
     using board = pandaRevB('board')
     return placed(board, pandaPose)

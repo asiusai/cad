@@ -12,7 +12,7 @@ V0 with Panda rev B, USB-C rev B (`usb-c/pcb/rev-b`, native source `kicad/usb-c`
 
 - 84.0 x 55.95 mm, two copper layers, 0.6 mm, R4 corners. Solid copper over the whole board.
 - Notches give access to the Dragon camera connectors with the board fitted: the front notch for J7 and J16, the left notch for J14.
-- The board rests on the cabin camera flex, which lies on the UFS module (flex top Z 47.98). Four M2 spacers (about 3.16 mm) stand on the Dragon at the case screw holes. The lid posts and the rail ribs press the board, and the M2 x 8 mm case screws clamp the stack.
+- The board rests on the cabin camera flex, which lies on the UFS module (flex top Z 47.98). Four printed spacers (`antenna/spacer`, 4.5 mm OD, about 3.16 mm) stand on the Dragon at the case screw holes. The lid posts and the rail ribs press the board, and the M2 x 10 mm case screws clamp the stack. The screw seat is 2 mm above v0, so the screws reach the v0 depth in the inserts.
 - A 25 x 25 x 4 mm pin-fed patch (Bat Wireless BWGNSCNX25-25W4, fitted by hand; other pin-fed patches fit the same hole) sits between the rail ribs, its centre at X 1.8, Y 15.0, the pin 2.5 mm to +X, clear of the UFS module and the flex.
 - The roof and the mount rails are 1.32 mm higher than v0. The roof has a pocket over the patch (0.2 mm air, 0.5 mm plastic below the centre guide). The pocket also cuts the rounded rear shoulder of the roof; 1.0 mm of wall remains there.
 - The plastic below the side tracks fills the rise, so the rail ribs rest on the board.
