@@ -12,7 +12,7 @@ await init()
 export const heatsinkItems = {
   heatsink: { id: 'heatsink', name: 'Heatsink', project: 'heatsink', type: 'cnc' },
   spacer: { id: 'patikil-spacer-2.6x5x1.5', name: 'Heatsink spacer, 2.6 x 5 x 1.5 mm', project: 'heatsink' },
-  thermalPad: { id: 'thermalpads', name: 'Thermal pad, 30 x 15 mm' },
+  thermalPad: { id: 'thermalpads', name: 'Thermal pad, 30 x 30 mm' },
 }
 
 export const source = {"file": "hardware/freecad/v0-heatsink/v0-heatsink.FCStd", "sha256": "07f15721af1866468460d3d18d75b0204b559e84ddb9a8d416e1d5172e869ace"}

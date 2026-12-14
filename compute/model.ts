@@ -201,7 +201,7 @@ function construct(selected?: string, stockPorts = false, panda?: () => AnyShape
   using s1262 = cylinder(1.3, 1.5, [-30.1812, -15.8573, 1.2])
   using s1263 = cut(s1261, s1262)
   using s1264 = placed(s1263, {"position": [0.0, 0.0417689759006906, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
-  using s1265 = box(15, 30, 0.5, [-5.5, -14.6, 2.2])
+  using s1265 = box(30, 30, 0.5, [-20.5, -14.6, 2.2])
   using s1266 = placed(s1265, {"position": [0.0, 0.0417689759006906, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
   const parts = {
     "G00015": s1075,
