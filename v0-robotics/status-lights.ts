@@ -53,13 +53,14 @@ export function statusDiffuser(name: Bar, indication: string) {
   const sheet = colorShape(union(strips), unlit)
   const faces = getFaces(sheet)
   for (const [i, offset] of packages.entries()) {
-    // ledd fills CAM3 (Wide), then CAM2 (Road). Each board starts with package 4.
+    // The agent fills CAM3 (Wide), then CAM2 (Road). Each board starts with package 4.
     const segment = (name === 'Wide' ? 0 : 4) + (4 - i)
     let color = colors[indication] ?? unlit
     if (indication === indications[0]) {
       // The four front LEDs each average one adjacent pair of the eight status LEDs.
       const level = name === 'Cabin' ? Math.min(1, Math.max(0, (5 - 2 * i) / 2)) : Number(segment <= 5)
-      if (level > 0) color = [level, .22 * level, .008 * level, 1]
+      // Calibration is cyan: orange means driver attention.
+      if (level > 0) color = [.008 * level, .7 * level, .7 * level, 1]
     }
     const front = faces.filter(face => {
       const { min, max } = getKernel().boundingBox(face.wrapped)
