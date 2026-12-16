@@ -52,10 +52,13 @@ function addWindows(name: Camera, tools: DisposableStack, stock: AnyShape[], ope
     using local = shape
     return tools.use(windowFrame(local, name))
   }
-  const bank: AnyShape[] = [], slots: AnyShape[] = []
-  addStatusBar(name, tools, bank, slots)
-  for (const solid of bank) stock.push(tools.use(windowFrame(solid, name)))
-  for (const solid of slots) openings.push(tools.use(windowFrame(solid, name)))
+  // The driver board has no status lights in this enclosure: only its IR window opens in the lid.
+  if (name !== 'Cabin') {
+    const bank: AnyShape[] = [], slots: AnyShape[] = []
+    addStatusBar(name, tools, bank, slots)
+    for (const solid of bank) stock.push(tools.use(windowFrame(solid, name)))
+    for (const solid of slots) openings.push(tools.use(windowFrame(solid, name)))
+  }
   const irX = x + 0.22, irY = cameraY - 8.245
   // Separate the IR component from the four visible LEDs behind the diffuser.
   stock.push(feature(box(6.3, 6.3, z - 1.6 - (floor + 1), [irX - 3.15, irY - 3.15, floor + 1])))
@@ -181,11 +184,9 @@ export function lid() {
 
 export function lighting(name: Camera, indication = indications[0]!) {
   const x = cameras[name].x
-  using diffuser = statusDiffuser(name, indication)
   using filter = box(4, 4, 0.5, [x + 0.22 - 2, cameraY - 8.245 - 2, floor + 1.75])
-  using sheets = assembly({
-    Diffuser: diffuser,
-    'IR window': colorShape(filter, [.078, .051, .063, 1]),
-  })
+  using window = colorShape(filter, [.078, .051, .063, 1])
+  using diffuser = name === 'Cabin' ? undefined : statusDiffuser(name, indication)
+  using sheets = assembly(diffuser ? { Diffuser: diffuser, 'IR window': window } : { 'IR window': window })
   return windowFrame(sheets, name)
 }

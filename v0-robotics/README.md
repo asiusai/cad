@@ -12,11 +12,9 @@ The openings clear the factory connector models. The Ethernet housing intersects
 
 ## Status lights
 
-Eight windows beside the driver camera show the existing v0 indications. Four windows between the front lenses repeat those indications. Each front segment combines two adjacent rear segments. Each window lines up with one RGB LED. Cyan segments show calibration progress. Steady blue means normal operation. Green means openpilot is engaged. Solid red indicates a system fault and can include a missing Panda. The CAD model opens at 62.5% calibration, with five cyan rear segments and two full cyan front segments plus one half-bright segment. Use **Status lights** in the CAD viewer to see the other examples.
+Eight windows beside the driver camera show the existing v0 indications. Each window lines up with one RGB LED. Cyan segments show calibration progress. Steady blue means normal operation. Green means openpilot is engaged. Solid red indicates a system fault and can include a missing Panda. The CAD model opens at 62.5% calibration, with five cyan segments. Use **Status lights** in the CAD viewer to see the other examples.
 
-Before fitting the cameras, slide one neutral frosted 21 x 9 x 1 mm diffuser sheet into each four-window bar from the center of the tray. The 20 x 8 x 1 mm v0 diffuser also covers all four windows. Seat each sheet against its stop and fix its exposed edge with a small dot of adhesive. Keep adhesive out of the light channels. Slide the front diffuser into the lid from the compute bay before closing the case. The separate IR windows use the original filters.
-
-For the front display, use VamOS 18.18 or later. The VamOS agent drives the front LEDs. With the robotics enclosure fitted, run `sudo mkdir -p /persist/asius && sudo touch /persist/asius/robotics-enclosure`. The agent reads this hardware marker when it starts.
+Before fitting the cameras, slide one neutral frosted 21 x 9 x 1 mm diffuser sheet into each four-window bar from the center of the tray. The 20 x 8 x 1 mm v0 diffuser also covers all four windows. Seat each sheet against its stop and fix its exposed edge with a small dot of adhesive. Keep adhesive out of the light channels. The separate IR windows use the original filters.
 
 ## Fit the dock
 
