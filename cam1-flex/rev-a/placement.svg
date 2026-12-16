@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="2200" height="1115" viewBox="0 0 147.5760 74.8095">
+  <title>Asius Cam1 Flex · Rev A — Component Placement Map</title>
+  <desc>Generated from native KiCad PCB without copper layers. Top view on left, mirrored Bottom view on right.</desc>
+  <style>
+    text { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .title { font-weight: 700; fill: #0f172a; }
+    .meta { font-weight: 500; fill: #475569; }
+    .side-label { font-weight: 700; fill: #1e293b; }
+    .side-sub { font-weight: 500; fill: #64748b; }
+    .refs text { font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .pcb-layer { stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <rect x="0" y="0" width="147.5760" height="74.8095" fill="#ffffff"/>
+
+  <text class="title" x="3.2250" y="5.6399" font-size="2.322">Asius Cam1 Flex · Rev A</text>
+  <text class="meta" x="144.3510" y="5.6399" font-size="1.393" text-anchor="end">Component Placement Map · 64.5 × 54.8 mm · 2 top / 0 bottom</text>
+  <line x1="3.2250" y1="6.8473" x2="144.3510" y2="6.8473" stroke="#e2e8f0" stroke-width="0.129"/>
+
+  <!-- Top panel -->
+  <rect x="3.2250" y="7.8690" width="68.6280" height="61.9740" rx="0.967" fill="#fafbfd" stroke="#cbd5e1" stroke-width="0.129"/>
+  <text class="side-label" x="5.2890" y="10.0981" font-size="1.734">Top</text>
+  <text class="side-sub" x="69.7890" y="10.0981" font-size="1.248" text-anchor="end">Viewed from top</text>
+  <g id="top-view" transform="translate(5.2890 13.0290)">
+    <g class="pcb-layer" transform="translate(-95.0000 -101.0000)">
+      <g id="top-silk"><path d="M96.1190 110.0723 L96.8810 110.0723" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M103.1190 110.0723 L103.8810 110.0723" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M103.5000 110.4533 L103.5000 109.6914" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M155.1190 145.3723 L155.8810 145.3723" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M155.5000 145.7533 L155.5000 144.9914" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M155.1190 154.7723 L155.8810 154.7723" fill="none" stroke="#475569" stroke-width="0.116"/></g>
+      <g id="top-fab"><path d="M 95.4000,101.3750 104.6000,101.3750 104.6000,102.4000 95.4000,102.4000 Z" fill="none" stroke="#d6459a" stroke-width="0.129"/><path d="M 157.9000,144.6000 159.3000,144.6000 159.3000,155.4000 157.9000,155.4000 Z" fill="none" stroke="#d6459a" stroke-width="0.129"/></g>
+      <g id="top-holes"></g>
+      <g id="top-edge"><path d="M95.0000 105.0000 L95.2000 103.8500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.0000 140.0000 L95.0000 105.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.2000 101.0000 L104.8000 101.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.2000 103.8500 L95.2000 101.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M104.8000 101.0000 L104.8000 103.8500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M104.8000 103.8500 L105.0000 105.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M105.0000 105.0000 L105.0000 140.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M105.0000 140.0000 A5.0000 5.0000 0.0 0 0 110.0000 145.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M110.0000 145.0000 L148.0000 145.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.0000 140.0000 A15.0000 15.0000 0.0 0 0 110.0000 155.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M148.0000 145.0000 L155.0000 144.2500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M148.0000 155.0000 L110.0000 155.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M155.0000 144.2500 L159.3000 144.2500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M155.0000 155.7500 L148.0000 155.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M155.0000 155.7500 L159.3000 155.7500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M159.5000 144.4500 A0.2000 0.2000 0.0 0 0 159.3000 144.2500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M159.5000 144.4500 L159.5000 155.5500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M159.3000 155.7500 A0.2000 0.2000 0.0 0 0 159.5000 155.5500" fill="none" stroke="#1d3b72" stroke-width="0.232"/></g>
+    </g>
+    <g id="top-refs" class="refs"><text x="5.0000" y="0.8875" font-size="0.738" fill="#c81e1e" stroke="#ffffff" stroke-width="0.177" paint-order="stroke" stroke-linejoin="round">J1</text>
+<text x="63.6000" y="49.0000" transform="rotate(-90 63.6000 49.0000)" font-size="1.008" fill="#c81e1e" stroke="#ffffff" stroke-width="0.242" paint-order="stroke" stroke-linejoin="round">J2</text></g>
+  </g>
+
+  <!-- Bottom panel (mirrored as viewed from bottom) -->
+  <rect x="75.7230" y="7.8690" width="68.6280" height="61.9740" rx="0.967" fill="#fafbfd" stroke="#cbd5e1" stroke-width="0.129"/>
+  <text class="side-label" x="77.7870" y="10.0981" font-size="1.734">Bottom</text>
+  <text class="side-sub" x="142.2870" y="10.0981" font-size="1.248" text-anchor="end">Viewed from bottom (mirrored)</text>
+  <g id="bottom-view" transform="translate(77.7870 13.0290)">
+    <g class="pcb-layer" transform="translate(159.5000 -101.0000) scale(-1 1)">
+      <g id="bottom-silk"><path d="M96.8810 110.0723 L96.1190 110.0723" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M103.8810 110.0723 L103.1190 110.0723" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M103.5000 110.4533 L103.5000 109.6914" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M155.8810 145.3723 L155.1190 145.3723" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M155.5000 145.7533 L155.5000 144.9914" fill="none" stroke="#475569" stroke-width="0.116"/><path d="M155.8810 154.7723 L155.1190 154.7723" fill="none" stroke="#475569" stroke-width="0.116"/></g>
+      <g id="bottom-fab"></g>
+      <g id="bottom-holes"></g>
+      <g id="bottom-edge"><path d="M95.0000 105.0000 L95.2000 103.8500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.0000 140.0000 L95.0000 105.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.2000 101.0000 L104.8000 101.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.2000 103.8500 L95.2000 101.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M104.8000 101.0000 L104.8000 103.8500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M104.8000 103.8500 L105.0000 105.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M105.0000 105.0000 L105.0000 140.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M105.0000 140.0000 A5.0000 5.0000 0.0 0 0 110.0000 145.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M110.0000 145.0000 L148.0000 145.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M95.0000 140.0000 A15.0000 15.0000 0.0 0 0 110.0000 155.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M148.0000 145.0000 L155.0000 144.2500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M148.0000 155.0000 L110.0000 155.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M155.0000 144.2500 L159.3000 144.2500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M155.0000 155.7500 L148.0000 155.0000" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M155.0000 155.7500 L159.3000 155.7500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M159.5000 144.4500 A0.2000 0.2000 0.0 0 0 159.3000 144.2500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M159.5000 144.4500 L159.5000 155.5500" fill="none" stroke="#1d3b72" stroke-width="0.232"/><path d="M159.3000 155.7500 A0.2000 0.2000 0.0 0 0 159.5000 155.5500" fill="none" stroke="#1d3b72" stroke-width="0.232"/></g>
+    </g>
+    <g id="bottom-refs" class="refs"></g>
+  </g>
+
+  <!-- Legend -->
+  <g id="legend">
+    <rect x="3.225" y="70.877" width="1.036" height="1.036" rx="0.187" fill="#1d3b72"/><text x="4.810" y="71.685" font-size="1.219" fill="#475569" text-anchor="start" dominant-baseline="auto">Board outline</text><rect x="15.391" y="70.877" width="1.036" height="1.036" rx="0.187" fill="#d6459a"/><text x="16.976" y="71.685" font-size="1.219" fill="#475569" text-anchor="start" dominant-baseline="auto">Top parts</text><rect x="24.827" y="70.877" width="1.036" height="1.036" rx="0.187" fill="#0891b2"/><text x="26.411" y="71.685" font-size="1.219" fill="#475569" text-anchor="start" dominant-baseline="auto">Bottom parts</text><rect x="36.310" y="70.877" width="1.036" height="1.036" rx="0.187" fill="#475569"/><text x="37.895" y="71.685" font-size="1.219" fill="#475569" text-anchor="start" dominant-baseline="auto">Silkscreen</text><rect x="46.428" y="70.877" width="1.036" height="1.036" rx="0.187" fill="#c81e1e"/><text x="48.013" y="71.685" font-size="1.219" fill="#475569" text-anchor="start" dominant-baseline="auto">Reference designators</text>
+  </g>
+</svg>

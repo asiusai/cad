@@ -61,7 +61,7 @@ export default function build(_name = "v0-heatsink") {
   const FinEndRounds = design.feature("FinEndRounds", () => finish(round(CableEndRounds(), p.finEndRoundsRadius, sketch.FinEndRounds_edges), {"refine": true}))
   const PandaHeaderClearance = design.feature("PandaHeaderClearance", () => finish(subtractTool(FinEndRounds(), prism(sketch.PandaHeaderClearance_profiles, [-0.0, -0.0, p.pandaHeaderClearanceLength])), {"refine": true}))
   const RoundedMountPost = design.feature("RoundedMountPost", () => finish(subtractTool(PandaHeaderClearance(), prism(sketch.RoundedMountPost_profiles, [-0.0, -0.0, p.roundedMountPostLength])), {"refine": true}))
-  const LowerMountPostShoulder = design.feature("LowerMountPostShoulder", () => subtractTool(RoundedMountPost(), prism(sketch.LowerMountPostShoulder_profiles, [-0.0, -0.0, p.lowerMountPostShoulderLength])))
+  const LowerMountPostShoulder = design.feature("LowerMountPostShoulder", () => finish(subtractTool(RoundedMountPost(), prism(sketch.LowerMountPostShoulder_profiles, [-0.0, -0.0, p.lowerMountPostShoulderLength])), {"color": [0.1411764705882353, 0.14901960784313725, 0.1607843137254902, 1.0]}))
   const selected: Record<string, () => any> = {LowerMountPostShoulder}
   if (p.part !== "assembly") return assembly({ [p.part]: selected[p.part]!() })
   return assembly({"LowerMountPostShoulder": LowerMountPostShoulder()})

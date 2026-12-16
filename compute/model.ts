@@ -12,8 +12,8 @@ import { heatsinkItems } from '../heatsink/model.ts'
 import { spacerItem as usbCSpacerItem } from '../usb-c/spacer/model.ts'
 import * as sketch from './profiles.ts'
 import { component as external_dragon, withFactoryPorts } from "../dragon-q6a/model.ts"
-import { component as external_panda_rev_a } from "../panda/rev-a/model.ts"
-import { component as external_usb_c_rev_a } from "../usb-c/pcb/rev-a/model.ts"
+import { component as external_panda_rev_a } from "../hat/rev-a/model.ts"
+import { component as external_usb_c_rev_b } from "../usb-c/pcb/rev-b/model.ts"
 import { component as external_ufs } from "../ufs/model.ts"
 import { component as external_fan } from "../noctua-nf-a4x10-5v-pwm/model.ts"
 await init()
@@ -24,9 +24,9 @@ export const nativeParts = ["G00015", "G01477", "G01402", "G01361", "G00002", "G
 export const computeSteps = { a: { id: 'v0-compute-rev-a', name: 'Compute module rev A' }, b: { id: 'v0-compute', name: 'Compute module' } }
 
 /** `panda` replaces Panda rev A; it returns the board in the installed v0 frame.
- * `usbC` returns the USB-C board with its posts in the saved USB-C datum; the default is rev A.
+ * `usbC` returns the USB-C board with its posts in the saved USB-C datum; the default is rev B.
  * `step` names the build step of the module; the robotics module has none. */
-function construct(selected?: string, stockPorts = false, panda?: () => AnyShape, usbC: () => AnyShape = () => external_usb_c_rev_a("board"), step: { id: string; name: string } | null = computeSteps.a) {
+function construct(selected?: string, stockPorts = false, panda?: () => AnyShape, usbC: () => AnyShape = () => external_usb_c_rev_b("board"), step: { id: string; name: string } | null = computeSteps.a) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
   using s1074 = stockPorts ? withFactoryPorts() : external_dragon("G00015")

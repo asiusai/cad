@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export native KiCad projects to revisioned brepjs models and schematic images."""
+"""Export native KiCad projects to revisioned brepjs models, schematics, and placement maps."""
 import argparse
 import base64
 import gzip
@@ -15,7 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 CAD = Path(__file__).resolve().parents[1]
-from pcb import EXPORT_FORMAT, export_project, historical_project, project_board, revision, run, source_files, source_hashes
+from pcb import EXPORT_FORMAT, export_placement_project, export_project, historical_project, project_board, revision, run, source_files, source_hashes
 
 
 def board_record(folder):
@@ -110,6 +110,10 @@ def write_revision(archive, destination, *, update=False, keep_geometry=False, r
         if len(drawings) != 1:
             raise ValueError('Expected one schematic sheet for this PCB')
         shutil.copyfile(drawings[0], stage / 'schematic.svg')
+        placement = archive.parent / 'placement.svg'
+        if not placement.is_file():
+            raise ValueError('KiCad exported no placement map')
+        shutil.copyfile(placement, stage / 'placement.svg')
         backup = Path(temp) / 'previous'
         if destination.exists():
             destination.rename(backup)
@@ -124,6 +128,22 @@ def write_revision(archive, destination, *, update=False, keep_geometry=False, r
     print('Exported:', destination)
 
 
+def write_placement(placement, destination):
+    """Replace only placement.svg inside an existing PCB revision folder."""
+    placement, destination = Path(placement), Path(destination)
+    if not destination.is_dir():
+        raise ValueError('--placement-only needs an existing PCB revision: ' + str(destination))
+    with tempfile.NamedTemporaryFile(prefix='.placement-', suffix='.svg', dir=destination, delete=False) as temp:
+        temp_path = Path(temp.name)
+    try:
+        shutil.copyfile(placement, temp_path)
+        os.replace(temp_path, destination / 'placement.svg')
+    except BaseException:
+        temp_path.unlink(missing_ok=True)
+        raise
+    print('Exported placement:', destination / 'placement.svg')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', type=Path)
@@ -131,7 +151,8 @@ def main():
     parser.add_argument('--ref', help='Saved KiCad Git revision')
     parser.add_argument('--history', action='store_true', help='Include earlier revision tags')
     parser.add_argument('--update', action='store_true', help='Refresh an active draft revision')
-    parser.add_argument('--keep-geometry', action='store_true', help='Attach schematics while preserving assembly geometry')
+    parser.add_argument('--keep-geometry', action='store_true', help='Attach schematics and placement maps while preserving assembly geometry')
+    parser.add_argument('--placement-only', action='store_true', help='Refresh only placement.svg in an existing revision without altering geometry.ts')
     parser.add_argument('--refresh-details', action='store_true', help='Refresh rendering details from the same immutable native source')
     parser.add_argument('--exclude', action='append', default=[], metavar='REF', help='Leave out the 3D model of a separately fitted component; repeat for several')
     args = parser.parse_args()
@@ -152,16 +173,23 @@ def main():
         refs = [tag for tag in tags if tag.rsplit('-rev-', 1)[-1] < revision(board)]
     refs.append(args.ref)
     for ref in refs:
+        if args.placement_only:
+            with tempfile.TemporaryDirectory(prefix='asius-kicad-placement-') as temp:
+                exported = export_placement_project(board, name=name, output=Path(temp), ref=ref)
+                write_placement(exported / 'placement.svg', folder / exported.name)
+            continue
         # Skip unchanged revisions before the expensive native STEP export.
         if ref and '-rev-' in ref:
             letter = ref.rsplit('-rev-', 1)[-1]
-            existing = board_record(folder / ('rev-' + letter.lower()))
+            rev_folder = folder / ('rev-' + letter.lower())
+            existing = board_record(rev_folder)
             commit = run(['git', '-C', ROOT / 'kicad', 'rev-parse', '--verify', ref + '^{commit}'], capture_output=True).stdout.strip()
-            unchanged = existing and existing['source'].get('kicad', {}).get('ref') == ref + '@' + commit
+            unchanged = existing and existing['source'].get('kicad', {}).get('ref') == ref + '@' + commit and (rev_folder / 'placement.svg').is_file()
         elif not ref:
-            existing = board_record(folder / ('rev-' + revision(board).lower()))
+            rev_folder = folder / ('rev-' + revision(board).lower())
+            existing = board_record(rev_folder)
             sources, _ = source_files(board, ROOT)
-            unchanged = existing and existing['source'].get('kicad', {}).get('sources') == source_hashes(sources, ROOT)
+            unchanged = existing and existing['source'].get('kicad', {}).get('sources') == source_hashes(sources, ROOT) and (rev_folder / 'placement.svg').is_file()
         else:
             unchanged = False
         if unchanged and not (args.refresh_details and existing['source'].get('kicad', {}).get('export_format') != EXPORT_FORMAT):

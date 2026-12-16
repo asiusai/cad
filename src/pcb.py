@@ -12,6 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from kicad_models import model_inputs
+from placement import generate_placement_svg
 
 EXPORT_FORMAT = 'cad-exposed-finishes-v1'
 
@@ -233,6 +234,7 @@ def export_project(board, *, name, output, source_root=ROOT, ref=None, exclude=(
     folder = output / name / ('rev-' + revision(board).lower())
     folder.mkdir(parents=True, exist_ok=True)
     run([ROOT / 'kicad/kicad-helper', 'export', board, '--cad-only', '--output', folder])
+    generate_placement_svg(board, folder / 'placement.svg', name=name, rev=revision(board))
     if source_hashes(files, source_root) != hashes:
         raise ValueError('Native sources changed during export')
     finish = re.search(r'\(copper_finish\s+"([^"\n]+)"\)', board.read_text())
@@ -244,10 +246,10 @@ def export_project(board, *, name, output, source_root=ROOT, ref=None, exclude=(
     return folder
 
 
-def historical_project(board, ref, *, name, output, exclude=()):
+def _extract_historical(board, ref, destination):
     repo = ROOT / 'kicad'
     commit = run(['git', '-C', repo, 'rev-parse', '--verify', ref + '^{commit}'], capture_output=True).stdout.strip()
-    canonical = lambda name: re.sub(r'-v\d+$', '', name.removeprefix('v0-'))
+    canonical = lambda value: re.sub(r'-v\d+$', '', value.removeprefix('v0-'))
     paths = run(['git', '-C', repo, 'ls-tree', '-r', '--name-only', commit], capture_output=True).stdout.splitlines()
     candidates = [Path(path) for path in paths if path.endswith('.kicad_pcb')
                   and canonical(Path(path).stem) == canonical(board.stem)
@@ -261,12 +263,36 @@ def historical_project(board, ref, *, name, output, exclude=()):
         raise ValueError('Cannot identify the historical PCB uniquely')
     path = candidates[0]
     archive = subprocess.run(['git', '-C', str(repo), 'archive', '--format=zip', commit, str(path.parent)], check=True, capture_output=True).stdout
+    with zipfile.ZipFile(io.BytesIO(archive)) as source:
+        for entry in source.infolist():
+            target = (destination / entry.filename).resolve()
+            if not target.is_relative_to(destination) or (entry.external_attr >> 16) & 0o170000 == 0o120000:
+                raise ValueError('Unsafe historical source path')
+        source.extractall(destination)
+    return destination / path, commit
+
+
+def historical_project(board, ref, *, name, output, exclude=()):
     with tempfile.TemporaryDirectory(prefix='asius-kicad-history-') as temp:
         root = Path(temp); destination = root / 'kicad'; destination.mkdir()
-        with zipfile.ZipFile(io.BytesIO(archive)) as source:
-            for entry in source.infolist():
-                target = (destination / entry.filename).resolve()
-                if not target.is_relative_to(destination) or (entry.external_attr >> 16) & 0o170000 == 0o120000:
-                    raise ValueError('Unsafe historical source path')
-            source.extractall(destination)
-        return export_project(destination / path, name=name, output=output, source_root=root, ref=ref + '@' + commit, exclude=exclude)
+        extracted, commit = _extract_historical(board, ref, destination)
+        return export_project(extracted, name=name, output=output, source_root=root, ref=ref + '@' + commit, exclude=exclude)
+
+
+def export_placement_project(board, *, name, output, ref=None):
+    """Export only placement.svg from a current or tagged native KiCad PCB."""
+    if ref:
+        with tempfile.TemporaryDirectory(prefix='asius-kicad-history-') as temp:
+            destination = Path(temp) / 'kicad'; destination.mkdir()
+            extracted, _ = _extract_historical(board, ref, destination)
+            rev = revision(extracted)
+            folder = output / name / ('rev-' + rev.lower())
+            folder.mkdir(parents=True, exist_ok=True)
+            generate_placement_svg(extracted, folder / 'placement.svg', name=name, rev=rev)
+            return folder
+    board = project_board(board)
+    rev = revision(board)
+    folder = output / name / ('rev-' + rev.lower())
+    folder.mkdir(parents=True, exist_ok=True)
+    generate_placement_svg(board, folder / 'placement.svg', name=name, rev=rev)
+    return folder

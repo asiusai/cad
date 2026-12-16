@@ -31,7 +31,7 @@ cad/
   build/
 ```
 
-PCB revisions keep `geometry.ts` and `schematic.svg` beside `model.ts`.
+PCB revisions keep `geometry.ts`, `schematic.svg`, and `placement.svg` beside `model.ts`.
 Purchased parts have their own folders. Assemblies import those models directly.
 Do not add root PCB models when revision folders already contain them.
 
@@ -72,7 +72,7 @@ Each open project retains up to three visited parameter settings, including thei
 The worker bounds cached mesh data to 128 MB and builds new settings only when requested.
 Large imported models receive default previews during publishing. Use `export const preview = true` for other expensive builds.
 Display settings and the active sidebar tab persist in local storage. Each project remembers its selected file.
-The Files tab previews schematics and source files. Image previews support wheel zoom, drag, pinch, and `F` to fit.
+The Files tab previews schematics, placement maps, and source files. Image previews support wheel zoom, drag, pinch, and `F` to fit.
 Other tabs show the 3D model. File downloads sit beside each filename in the sidebar.
 Projects without geometry keep their drawing open and do not start a geometry worker.
 
@@ -173,21 +173,22 @@ The fan cable plug contains one Molex 51021-0400 housing and four 50079-8100 con
 
 `src/kicad.py` calls the native KiCad helper and preserves revision letters and historical Git sources.
 Its pinned Python environment lives under `build/python`. It uses Open CASCADE directly and needs no separate modeling workspace.
-Public exports include mechanical geometry, soldermask, silkscreen, and exposed outer copper finishes. Tracks, vias, inner copper, covered pads/zones, and buried copper faces are excluded. Exports do not modify native sources.
+Public exports include mechanical geometry, soldermask, silkscreen, exposed outer copper finishes, `schematic.svg`, and a Top/Bottom component placement map (`placement.svg`). Tracks, vias, inner copper, covered pads/zones, and buried copper faces are excluded. Exports do not modify native sources.
 Board copper uses the native surface finish; ENIG lands appear gold. Component materials remain unchanged.
 Soldermask and off-white silkscreen render as opaque coatings. The viewer adjusts camera clipping during navigation to resolve the thin PCB layers.
 If KiCad exports intersecting void wires in a thin copper layer, the importer rebuilds that layer from the same contours and thickness. It counts overlapping voids once and checks validity and the envelope. Board bodies and purchased component models keep strict volume checks.
 `--update` replaces an active draft, including explicitly pinned draft geometry.
 Historical revisions remain immutable. `--refresh-details --ref <tag>` refreshes their rendering from the same native commit.
 For saved assemblies with separate hand-fitted components, this refresh replaces only added surface details. It retains the original solids, placements, and component exclusions. Repeated refreshes do not accumulate layers.
-`--keep-geometry` updates schematics and provenance while retaining an existing assembly snapshot.
+`--keep-geometry` updates schematics, placement maps, and provenance while retaining an existing assembly snapshot.
+`--placement-only` refreshes only `placement.svg` inside an existing revision folder without changing `geometry.ts`, `model.ts`, or `schematic.svg`.
 `--exclude REF` leaves out the 3D model of a separately fitted part, for example a header that the model adds as separate pins. Repeat it for several parts. The snapshot records the excluded references.
 Do not use it when the requested correction changes component placement.
 
 Native schematic and PCB revision letters must match. A new revision letter requires an explicit user request.
 The `compute` project owns V0’s complete compute assembly, including its thermal pad, spacers, fan mount, and screws.
 The standalone module is flipped around X. V0 rotates it back 180 degrees, preserving its installed placement.
-Both use Panda rev A. V0 rev B uses Panda rev B (`panda/rev-b`), USB-C rev B (`usb-c/pcb/rev-b`), and the GNSS shield board (`antenna/rev-a`); `v0/case.ts` takes the shield values from `v0-rev-b/antenna.ts` and the bottom-shell changes from `v0-rev-b/bottom.ts`.
+Both use HAT rev A (`hat/rev-a`). V0 rev B uses HAT rev B (`hat/rev-b`), USB-C rev B (`usb-c/pcb/rev-b`), and the GNSS shield board (`antenna/rev-a`); `v0/case.ts` takes the shield values from `v0-rev-b/antenna.ts` and the bottom-shell changes from `v0-rev-b/bottom.ts`.
 Cam1 and Cam23 retain their installed bends, gold contacts, and polarity marks for the V0 assembly.
 Their default revision views show the manufactured flat boards.
 

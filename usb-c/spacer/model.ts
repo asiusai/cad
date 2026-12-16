@@ -1,7 +1,7 @@
 export const kind = 'part'
 import { init, defineParams } from 'brepjs'
 import { finish, prism } from '../../src/geometry.ts'
-import { component } from '../pcb/rev-a/model.ts'
+import { component } from '../pcb/rev-b/model.ts'
 import { SpacerThickness_profiles } from './profiles.ts'
 import { blackPlastic } from '../../src/materials.ts'
 import { item } from '../../src/bom.ts'
@@ -22,10 +22,10 @@ export default function build(p = params.values) {
   }), spacerItem)
 }
 
-export function components() { return { 'usb-c': component('PCB') } }
+export function components() { return { 'usb-c': component('board') } }
 
 export function part(name: string, p = params.values) {
-  if (name === 'PCB') return component('PCB')
+  if (name === 'PCB') return component('board')
   if (name === 'USBCSpacer') return build(p)
   throw Error('Unknown part: ' + name)
 }

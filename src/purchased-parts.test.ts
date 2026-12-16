@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test'
 import { getSolids, getFaces, isValid, getKernel } from 'brepjs'
-import * as panda from '../panda/rev-a/model.ts'
-import { board as pandaPCB } from '../panda/rev-a/geometry.ts'
+import * as hat from '../hat/rev-a/model.ts'
+import { board as hatPCB } from '../hat/rev-a/geometry.ts'
 import * as connector from '../molex-51021-0400/model.ts'
 import * as usbC from '../usb-c/pcb/rev-a/model.ts'
 import * as usbGeometry from '../usb-c/pcb/rev-a/geometry.ts'
@@ -13,14 +13,14 @@ import { billOfMaterials } from './bom.ts'
 import { common } from './geometry.ts'
 
 test('Panda rev A counts the hand-fitted speaker separately without duplicating its geometry', async () => {
-  const built = await buildModel(panda, undefined, 'panda/rev-a')
+  const built = await buildModel(hat, undefined, 'hat/rev-a')
   try {
-    const rows = billOfMaterials(built.tree, 'panda/rev-a')
+    const rows = billOfMaterials(built.tree, 'hat/rev-a')
     expect(rows.map(r => [r.id, r.quantity]).sort()).toEqual([['AS01508MS-SC14-WP', 1], ['v0-panda-rev-a', 1]])
     expect(getSolids(built.main)).toHaveLength(357)
-    expect((pandaPCB.source as any).surface_base_faces).toBe(17969)
-    expect(pandaPCB.faces.length).toBeGreaterThan(17969)
-    expect(getFaces(built.main)).toHaveLength(pandaPCB.faces.length + 252)
+    expect((hatPCB.source as any).surface_base_faces).toBe(17969)
+    expect(hatPCB.faces.length).toBeGreaterThan(17969)
+    expect(getFaces(built.main)).toHaveLength(hatPCB.faces.length + 252)
     const speaker = built.parts.find(p => p.name === 'Speaker')!
     expect(getSolids(speaker.shape)).toHaveLength(7)
     expect(getFaces(speaker.shape)).toHaveLength(252)
@@ -97,7 +97,7 @@ test('USB-C spacer keeps the board and solder posts as inspection references', a
     const rows = billOfMaterials(built.tree, 'usb-c/spacer')
     expect(rows.filter(r => r.role === 'Part')).toHaveLength(1)
     expect(rows.filter(r => r.role === 'Reference').map(r => [r.id, r.quantity]).sort()).toEqual([
-      ['9022-0-00-15-00-00-33-0', 4], ['pin', 13], ['v0-usb-c-pcba', 1],
+      ['9022-0-00-15-00-00-33-0', 4], ['pin', 13], ['v0-usb-c-pcba-rev-b', 1],
     ])
   } finally { disposeShapes(built.owned) }
 }, 60000)

@@ -9,7 +9,7 @@ import { component as external_dragon } from "../dragon-q6a/model.ts"
 import { component as external_cam_rev_a } from "../cam/rev-a/model.ts"
 import { component as external_lens_mount } from "../lens-mount/model.ts"
 import { component as external_lens_wide } from "../lens-wide-1.7mm-ir/model.ts"
-import { component as external_usb_c_rev_a } from "../usb-c/pcb/rev-a/model.ts"
+import { component as external_usb_c_rev_b } from "../usb-c/pcb/rev-b/model.ts"
 
 await init()
 
@@ -118,7 +118,7 @@ function construct(p = dimensions, selectedPart?: string) {
   const CaseBottomWalls = design.feature("CaseBottomWalls", () => finish(addTool(CaseBottomFloor(), prism(sketch.CaseBottomWalls_profiles, [0.0, 0.0, p.caseBottomWallsLength])), {"refine": true, "color": [0.6470588235294118, 0.6784313725490196, 0.7176470588235294, 1.0]}))
   const CaseBottomFloor = design.feature("CaseBottomFloor", () => finish(prism(sketch.CaseBottomFloor_profiles, [0.0, 0.0, p.caseBottomFloorLength]), {"refine": true, "color": [0.6470588235294118, 0.6784313725490196, 0.7176470588235294, 1.0]}))
   const DriverUSBBoard = design.feature("DriverUSBBoard", () => finish(copy(v0_usb_c_PCB()), {"placement": {"position": [35.120050000000006, -4.465650000000144, 1.5999999999999994], "quaternion": [0.0, 0.0, 0.7071067811865475, 0.7071067811865476]}}))
-  const v0_usb_c_PCB = design.feature("v0_usb_c_PCB", () => external_usb_c_rev_a("PCB"))
+  const v0_usb_c_PCB = design.feature("v0_usb_c_PCB", () => external_usb_c_rev_b("board"))
   const DriverUSBSpacer = design.feature("DriverUSBSpacer", () => finish(copy(v0_usb_c_USBCSpacer()), {"placement": {"position": [35.120050000000006, -4.465650000000144, 1.5999999999999994], "quaternion": [0.0, 0.0, 0.7071067811865475, 0.7071067811865476]}}))
   const v0_usb_c_USBCSpacer = design.feature("v0_usb_c_USBCSpacer", () => copy(v0_usb_c_SpacerThickness()))
   const v0_usb_c_SpacerThickness = design.feature("v0_usb_c_SpacerThickness", () => finish(prism(sketch.v0_usb_c_SpacerThickness_profiles, [-0.0, -0.0, p.usbCSpacerThicknessLength]), {"refine": true, "color": blackPlastic}))
