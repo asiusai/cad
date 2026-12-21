@@ -7,7 +7,7 @@ import { item, buildStep } from '../src/bom.ts'
 import type { Components } from '../src/model.ts'
 import { computeOpenings } from './compute-openings.ts'
 import * as sketch from './profiles.ts'
-import { chamferWhere } from '../src/sketch.ts'
+import { chamferWhere, rounded, extrude } from '../src/sketch.ts'
 await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
 /** Dragon mounting holes. The four case screws pass through them. */
@@ -40,7 +40,6 @@ export const caseItems = {
     b: { bottom: { id: 'v0-case-bottom-rev-b', name: 'Case bottom rev B', project: 'v0-rev-b', type: '3dprint' }, top: { id: 'v0-case-top-rev-b', name: 'Case top rev B', project: 'v0-rev-b', type: '3dprint' } },
   },
   diffuser: { id: 'clarex-dr-40sx-diffuser-21x9x1', name: 'CLAREX DR-40SX diffuser, 21 x 9 x 1 mm' },
-  irWindow: { id: 'ir-window-8x5x0.5', name: 'IR window, 8 x 5 x 0.5 mm, cut from IR plastic sheet' },
 }
 /** The case build step `step`: the case parts and the heat-set inserts of `hardware` (v0/parts.ts). Also returns the other hardware groups. */
 export function fitCase(shells: Assembly, hardware: Assembly, step: { id: string; name: string }) {
@@ -378,7 +377,7 @@ export default function build(selected?: string, shield?: Shield) {
   using s530 = box(200, 200, 100, [-100.0, -100.0, -101.2])
   using s531 = placed(s530, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
   using s532 = common(s528, s531)
-  using s533 = box(3.7, 3.5599999999999996, 1.1000000000000005, [-1.6300000000000154, -9.999999999999986, -0.9406400000000003])
+  using s533 = box(3.6, 3.41, 1.0, [-1.5800000000000154, -9.95, -0.8406400000000003])
   using s534 = placed(s533, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s535 = cut(s529, s534)
   using s536 = box(200, 200, 100, [-100.0, -100.0, -101.2])
@@ -481,7 +480,7 @@ export default function build(selected?: string, shield?: Shield) {
   using s705 = box(200, 200, 100, [-100.0, -100.0, -101.2])
   using s706 = placed(s705, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
   using s707 = common(s703, s706)
-  using s708 = box(3.7, 3.5599999999999996, 1.1000000000000005, [-1.6300000000000154, -9.999999999999986, -0.9406400000000003])
+  using s708 = box(3.6, 3.41, 1.0, [-1.5800000000000154, -9.95, -0.8406400000000003])
   using s709 = placed(s708, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s710 = cut(s704, s709)
   using s711 = box(200, 200, 100, [-100.0, -100.0, -101.2])
@@ -647,58 +646,11 @@ export default function build(selected?: string, shield?: Shield) {
   using s861 = box(21.0, 9.0, 1.0, [14.7, -0.5, -2.0])
   // 21 x 9 x 1 mm rectangular diffuser sheet; 1.5 mm minimum aperture border.
   using DiffuserRoad = placed(s861, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s863 = cone(1.25, 2.2388480433352704, 4.140071777549488, [0.21999999999998465, -8.244999999999987, -0.7406399999999999], [0.0, 0.0, -1.0])
+  // Solid-walled IR cone directly against D1 (Ø2.5 mm at LED face, Ø5.0 mm outer mouth, no cover).
+  using s863 = cone(1.25, 2.9, 4.140071777549488, [0.21999999999998465, -8.244999999999987, -0.7406399999999999], [0.0, 0.0, -1.0])
   using s864 = cylinder(1.25, 0.1, [0.21999999999998465, -8.244999999999987, -0.7406399999999999])
   using s865 = union([s863, s864])
   using s866 = placed(s865, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s870 = box(8.0, 5.0, 0.5, [20.980000000000015, -6.7, -1.5])
-  // 8 x 5 x 0.5 mm IR-transmitting sheet, with wide side and bottom glue lands around the opening.
-  using IRSheetSourceRoad = placed(s870, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s872 = box(8.2, 5.2, 7.0, [20.880000000000013, -6.8, -8.0])
-  using s873 = placed(s872, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s874 = box(10.2, 7.3, 7.0, [19.880000000000013, -7.8, -8.0])
-  using s875 = placed(s874, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s876 = box(300, 300, 200, [-150.0, -150.0, -200.0])
-  using s877 = placed(s876, {"position": [-25.2, -23.204629026624822, 15.05402301095245], "quaternion": [0.36946227827088723, 0.36946227827088723, -0.60290764212679, 0.60290764212679]})
-  using s878 = common(s875, s877)
-  using s879 = common(s878, Exterior)
-  using s880 = cut(s879, s126)
-  using s881 = box(1.5, 1.0, 1.0, [3.0400000000000205, -5.02000000000001, -0.84064])
-  using s882 = placed(s881, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s883 = cut(s880, s882)
-  using s884 = box(13.5, 4.300000000000001, 1.7300000000000004, [-6.750000000000014, 4.700000000000017, -1.5506400000000002])
-  using s885 = placed(s884, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s886 = cut(s883, s885)
-  using s887 = box(1.5000000000000002, 1.5000000000000004, 0.9000000000000002, [-3.0, -0.7500000000000002, -0.7406400000000002])
-  using s888 = placed(s887, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s889 = cut(s886, s888)
-  using s890 = box(1.5, 1.5, 0.9000000000000001, [6.0, -0.75, -0.7406400000000002])
-  using s891 = placed(s890, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s892 = cut(s889, s891)
-  using s893 = box(2.0999999999999996, 1.3000000000000007, 1.3, [5.79999999999998, -5.510000000000014, -1.14064])
-  using s894 = placed(s893, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s895 = cut(s892, s894)
-  using s896 = box(1.5, 1.0, 1.0, [3.059999999999988, -3.640000000000015, -0.84064])
-  using s897 = placed(s896, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s898 = cut(s895, s897)
-  using s899 = box(4.500000000000011, 4.500000000000051, 1.2600000000000007, [-2.030000000000011, -6.08, -1.1006400000000003])
-  using s900 = placed(s899, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s901 = cut(s898, s900)
-  using s902 = box(1.5, 1.5000000000000004, 0.9000000000000002, [-7.5, -0.7500000000000002, -0.7406400000000002])
-  using s903 = placed(s902, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s904 = cut(s901, s903)
-  using s905 = box(3.7, 3.51, 1.1000000000000005, [-1.6300000000000154, -9.999999999999986, -0.9406400000000003])
-  using s906 = placed(s905, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s907 = cut(s904, s906)
-  using s908 = box(1.3000000000000007, 2.1000000000000005, 1.3000000000000003, [5.800000000000017, 2.1000000000000054, -1.1406400000000003])
-  using s909 = placed(s908, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s910 = cut(s907, s909)
-  using s911 = box(1.5, 1.0010000000000003, 0.8600000000000003, [3.1199999999999903, -6.470999999999985, -0.7006400000000003])
-  using s912 = placed(s911, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s913 = cut(s910, s912)
-  using s914 = box(1.5, 1.5000000000000004, 0.9000000000000002, [1.5, -0.7500000000000144, -0.7406400000000002])
-  using s915 = placed(s914, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s916 = cut(s913, s915)
   using s917 = prism(sketch.profile178, [0.0, 0.0, 20.0])
   using s918 = move(s917, [0.0, 0.0, -20.0])
   using s919 = placed(s918, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
@@ -710,12 +662,13 @@ export default function build(selected?: string, shield?: Shield) {
   using s925 = box(1.5000000000000002, 1.5000000000000004, 0.9000000000000002, [-3.0, -0.7500000000000002, -0.7406400000000002])
   using s926 = box(1.5, 1.5, 0.9000000000000001, [6.0, -0.75, -0.7406400000000002])
   using s927 = box(1.5, 1.5000000000000004, 0.9000000000000002, [-7.5, -0.7500000000000002, -0.7406400000000002])
-  using s928 = box(4.2, 3.51, 1.3593600000000001, [-1.8800000000000154, -9.999999999999986, -1.2])
+  using s928 = box(3.6, 3.41, 1.0, [-1.5800000000000154, -9.95, -0.8406400000000003])
   using s929 = box(1.3000000000000007, 2.1000000000000005, 1.3000000000000003, [5.800000000000017, 2.1000000000000054, -1.1406400000000003])
   using s930 = box(1.5, 1.5000000000000004, 0.9000000000000002, [1.5, -0.7500000000000144, -0.7406400000000002])
-  using s931 = prism(sketch.profile179, [0.0, 0.0, 1.7000000000000002])
-  using s932 = move(s931, [0.0, 0.0, -1.6])
-  using s933 = union([s923, s924, s925, s926, s927, s928, s929, s930, s932])
+  using s930r = box(1.5, 1.0010000000000003, 0.8600000000000003, [3.1199999999999903, -6.470999999999985, -0.7006400000000003])
+  // Rear PCB cavity stops at y = -6.08 (0.25 mm below U6), leaving a solid light-blocking wall above D1.
+  using s932 = extrude(rounded(24, 11.28, 1, 0, -0.44), -1.6, 1.7)
+  using s933 = union([s923, s924, s925, s926, s927, s928, s929, s930, s930r, s932])
   using s934 = placed(s933, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s935 = cut(s922, s934)
   using s936 = prism(sketch.profile180, [0.0, 0.0, 4.0])
@@ -728,58 +681,11 @@ export default function build(selected?: string, shield?: Shield) {
   using s943 = box(21.0, 9.0, 1.0, [-35.7, -0.5, -2.0])
   // 21 x 9 x 1 mm rectangular diffuser sheet; 1.5 mm minimum aperture border.
   using DiffuserWide = placed(s943, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s945 = cone(1.25, 2.2388480433352553, 4.140071777549689, [0.21999999999998465, -8.244999999999987, -0.7406399999999999], [0.0, 0.0, -1.0])
+  // Solid-walled IR cone directly against D1 (Ø2.5 mm at LED face, Ø5.0 mm outer mouth, no cover).
+  using s945 = cone(1.25, 2.9, 4.140071777549689, [0.21999999999998465, -8.244999999999987, -0.7406399999999999], [0.0, 0.0, -1.0])
   using s946 = cylinder(1.25, 0.1, [0.21999999999998465, -8.244999999999987, -0.7406399999999999])
   using s947 = union([s945, s946])
   using s948 = placed(s947, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s952 = box(8.0, 5.0, 0.5, [-29.419999999999984, -6.7, -1.5])
-  // 8 x 5 x 0.5 mm IR-transmitting sheet, with wide side and bottom glue lands around the opening.
-  using IRSheetSourceWide = placed(s952, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s954 = box(8.2, 5.2, 7.0, [-29.519999999999985, -6.8, -8.0])
-  using s955 = placed(s954, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s956 = box(10.2, 7.3, 7.0, [-30.519999999999985, -7.8, -8.0])
-  using s957 = placed(s956, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s958 = box(300, 300, 200, [-150.0, -150.0, -200.0])
-  using s959 = placed(s958, {"position": [25.2, -23.204629026625007, 15.05402301095254], "quaternion": [0.36946227827088723, 0.36946227827088723, -0.60290764212679, 0.60290764212679]})
-  using s960 = common(s957, s959)
-  using s961 = common(s960, Exterior)
-  using s962 = cut(s961, s126)
-  using s963 = box(1.5, 1.0, 1.0, [3.0400000000000205, -5.02000000000001, -0.84064])
-  using s964 = placed(s963, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s965 = cut(s962, s964)
-  using s966 = box(13.5, 4.300000000000001, 1.7300000000000004, [-6.750000000000014, 4.700000000000017, -1.5506400000000002])
-  using s967 = placed(s966, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s968 = cut(s965, s967)
-  using s969 = box(1.5000000000000002, 1.5000000000000004, 0.9000000000000002, [-3.0, -0.7500000000000002, -0.7406400000000002])
-  using s970 = placed(s969, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s971 = cut(s968, s970)
-  using s972 = box(1.5, 1.5, 0.9000000000000001, [6.0, -0.75, -0.7406400000000002])
-  using s973 = placed(s972, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s974 = cut(s971, s973)
-  using s975 = box(2.0999999999999996, 1.3000000000000007, 1.3, [5.79999999999998, -5.510000000000014, -1.14064])
-  using s976 = placed(s975, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s977 = cut(s974, s976)
-  using s978 = box(1.5, 1.0, 1.0, [3.059999999999988, -3.640000000000015, -0.84064])
-  using s979 = placed(s978, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s980 = cut(s977, s979)
-  using s981 = box(4.500000000000011, 4.500000000000051, 1.2600000000000007, [-2.030000000000011, -6.08, -1.1006400000000003])
-  using s982 = placed(s981, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s983 = cut(s980, s982)
-  using s984 = box(1.5, 1.5000000000000004, 0.9000000000000002, [-7.5, -0.7500000000000002, -0.7406400000000002])
-  using s985 = placed(s984, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s986 = cut(s983, s985)
-  using s987 = box(3.7, 3.51, 1.1000000000000005, [-1.6300000000000154, -9.999999999999986, -0.9406400000000003])
-  using s988 = placed(s987, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s989 = cut(s986, s988)
-  using s990 = box(1.3000000000000007, 2.1000000000000005, 1.3000000000000003, [5.800000000000017, 2.1000000000000054, -1.1406400000000003])
-  using s991 = placed(s990, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s992 = cut(s989, s991)
-  using s993 = box(1.5, 1.0010000000000003, 0.8600000000000003, [3.1199999999999903, -6.470999999999985, -0.7006400000000003])
-  using s994 = placed(s993, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s995 = cut(s992, s994)
-  using s996 = box(1.5, 1.5000000000000004, 0.9000000000000002, [1.5, -0.7500000000000144, -0.7406400000000002])
-  using s997 = placed(s996, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s998 = cut(s995, s997)
   using s999 = prism(sketch.profile182, [0.0, 0.0, 20.0])
   using s1000 = move(s999, [0.0, 0.0, -20.0])
   using s1001 = placed(s1000, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
@@ -791,22 +697,20 @@ export default function build(selected?: string, shield?: Shield) {
   using s1007 = box(1.5000000000000002, 1.5000000000000004, 0.9000000000000002, [-3.0, -0.7500000000000002, -0.7406400000000002])
   using s1008 = box(1.5, 1.5, 0.9000000000000001, [6.0, -0.75, -0.7406400000000002])
   using s1009 = box(1.5, 1.5000000000000004, 0.9000000000000002, [-7.5, -0.7500000000000002, -0.7406400000000002])
-  using s1010 = box(4.2, 3.51, 1.3593600000000001, [-1.8800000000000154, -9.999999999999986, -1.2])
+  using s1010 = box(3.6, 3.41, 1.0, [-1.5800000000000154, -9.95, -0.8406400000000003])
   using s1011 = box(1.3000000000000007, 2.1000000000000005, 1.3000000000000003, [5.800000000000017, 2.1000000000000054, -1.1406400000000003])
   using s1012 = box(1.5, 1.5000000000000004, 0.9000000000000002, [1.5, -0.7500000000000144, -0.7406400000000002])
-  using s1013 = prism(sketch.profile183, [0.0, 0.0, 1.7000000000000002])
-  using s1014 = move(s1013, [0.0, 0.0, -1.6])
-  using s1015 = union([s1005, s1006, s1007, s1008, s1009, s1010, s1011, s1012, s1014])
+  using s1012r = box(1.5, 1.0010000000000003, 0.8600000000000003, [3.1199999999999903, -6.470999999999985, -0.7006400000000003])
+  // Rear PCB cavity stops at y = -6.08 (0.25 mm below U6), leaving a solid light-blocking wall above D1.
+  using s1014 = extrude(rounded(24, 11.28, 1, 0, -0.44), -1.6, 1.7)
+  using s1015 = union([s1005, s1006, s1007, s1008, s1009, s1010, s1011, s1012, s1012r, s1014])
   using s1016 = placed(s1015, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s1017 = cut(s1004, s1016)
-  // Integral case walls around the 8.2 x 5.2 mm IR pockets.
-  using IRSealStock = compound([s916, s998])
-  // Continuous rectangular frames joined to the floor and both insert mounts; local connector clearance.
+  // Continuous rectangular frames joined to the floor and both insert mounts; solid plastic fills the IR zone around the cones.
   using CameraRearGuards = compound([s935, s1017])
-  // 18 x 6 apertures, straight rectangular chambers, and 8.2 x 5.2 mm IR pockets behind round mouths.
-  using LightingOpenings = compound([s856, s858, s860, s873, s866, s934, s938, s940, s942, s955, s948, s1016])
-  using s1021 = union([BottomLensOpening, IRSealStock])
-  using s1022 = union([s1021, CameraRearGuards])
+  // 18 x 6 apertures, straight rectangular diffuser chambers, and open IR cones directly against each IR LED.
+  using LightingOpenings = compound([s856, s858, s860, s866, s934, s938, s940, s942, s948, s1016])
+  using s1022 = union([BottomLensOpening, CameraRearGuards])
   using s1023 = cut(s1022, LightingOpenings)
   using s1024 = cut(s1023, CameraInsertPilots)
   // Symmetric 1.5 mm diffuser glue lands and filled rectangular camera frames.
@@ -881,8 +785,6 @@ export default function build(selected?: string, shield?: Shield) {
   const parts = {
     "Extrude105_left_led": item(colorShape(DiffuserRoad, greenDiffuser), caseItems.diffuser),
     "Extrude105_right_led": item(colorShape(DiffuserWide, greenDiffuser), caseItems.diffuser),
-    "IRSheetRoad": item(colorShape(IRSheetSourceRoad, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]), caseItems.irWindow),
-    "IRSheetWide": item(colorShape(IRSheetSourceWide, [0.0784313725490196, 0.05098039215686275, 0.06274509803921569, 1]), caseItems.irWindow),
     "CameraSupportBottom": item(colorShape(BottomClipped, blackPlastic), shells.bottom),
     "Chamfer11_top": item(colorShape(LidClipped, blackPlastic), shells.top),
   }

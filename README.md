@@ -132,7 +132,7 @@ Project kinds are `part`, `assembly`, `pcb`, or `component`.
 
 All 3D-printed parts use `blackPlastic` from `src/materials.ts`, including cases, clips, mounts, spacers, and fixtures.
 Apply the color to the printed part itself so assemblies and exports retain it.
-Purchased components, metal parts, thermal pads, and cut diffuser/IR sheets keep their own colors.
+Purchased components, metal parts, thermal pads, and cut diffuser sheets keep their own colors.
 
 Use `item()` from `src/bom.ts` to identify repeated physical parts.
 Copies, assembly instances, and placements preserve item identity.
@@ -159,7 +159,7 @@ The fan mount shows three M2 × 4 mm countersunk screws as references; compute a
 V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. V0 rev B also uses M2 × 8 mm case screws, on seats 2 mm higher. The case has flat head seats and blind screw-tip clearance below the camera inserts.
 Each camera has one M2 × 4 mm countersunk lens-fixing screw in the radial tapped hole of the holder barrel (`lens-mount` `setScrewHeight`, on the holder +Y side; the side is not verified). The tip touches the lens thread, so the head stands off the barrel.
 In V0, each camera build step holds its PCB, flex, holder, lens, lens-fixing screw, and four M2 × 6 mm screws (two into the holder, two into the case).
-The case build step (`fitCase` in `v0/case.ts`) holds the case parts, the diffusers, the IR windows, and the ten heat-set inserts. The case screws belong to the top assembly.
+The case build step (`fitCase` in `v0/case.ts`) holds the case parts, the diffusers, and the ten heat-set inserts. The case screws belong to the top assembly.
 V0 rev B is the shipping BOM: its steps are `v0-case` (shells `v0-case-bottom-rev-b`, `v0-case-top-rev-b`) and `v0-compute`. V0 has the steps `v0-case-rev-a` (shells `v0-case-bottom`, `v0-case-top`) and `v0-compute-rev-a`.
 The compute module holds the fan build step `v0-fan` (fan, clip, three screws, cable plug). The robotics module has no compute step.
 Panda rev A contains a populated PCB and a separately fitted AS01508MS-SC14-WP speaker. Its source snapshot excludes LS1 to avoid counting the speaker twice; use `--keep-geometry` when refreshing its schematic.

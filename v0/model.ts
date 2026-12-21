@@ -31,7 +31,7 @@ export default function build() {
 
 export function part(name: string) {
   if ((computeParts as readonly string[]).includes(name)) return installedCompute(name)
-  return ['CameraSupportBottom', 'Chamfer11_top', 'Extrude105_left_led', 'Extrude105_right_led', 'IRSheetRoad', 'IRSheetWide'].includes(name)
+  return ['CameraSupportBottom', 'Chamfer11_top', 'Extrude105_left_led', 'Extrude105_right_led'].includes(name)
     ? caseParts(name) : hardware(name)
 }
 
