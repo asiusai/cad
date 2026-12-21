@@ -40,7 +40,7 @@ export const caseItems = {
     b: { bottom: { id: 'v0-case-bottom-rev-b', name: 'Case bottom rev B', project: 'v0-rev-b', type: '3dprint' }, top: { id: 'v0-case-top-rev-b', name: 'Case top rev B', project: 'v0-rev-b', type: '3dprint' } },
   },
   diffuser: { id: 'clarex-dr-40sx-diffuser-21x9x1', name: 'CLAREX DR-40SX diffuser, 21 x 9 x 1 mm' },
-  irWindow: { id: 'ir-window-4x4x0.5', name: 'IR window, 4 x 4 x 0.5 mm, cut from IR plastic sheet' },
+  irWindow: { id: 'ir-window-8x5x0.5', name: 'IR window, 8 x 5 x 0.5 mm, cut from IR plastic sheet' },
 }
 /** The case build step `step`: the case parts and the heat-set inserts of `hardware` (v0/parts.ts). Also returns the other hardware groups. */
 export function fitCase(shells: Assembly, hardware: Assembly, step: { id: string; name: string }) {
@@ -651,12 +651,12 @@ export default function build(selected?: string, shield?: Shield) {
   using s864 = cylinder(1.25, 0.1, [0.21999999999998465, -8.244999999999987, -0.7406399999999999])
   using s865 = union([s863, s864])
   using s866 = placed(s865, {"position": [-25.2, -23.204629026624815, 15.054023010952447], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s870 = box(4.0, 4.0, 0.5, [22.980000000000015, -5.832882299599428, -1.5])
-  // 4 x 4 x 0.5 mm IR-transmitting sheet, centered on the opening.
+  using s870 = box(8.0, 5.0, 0.5, [20.980000000000015, -6.7, -1.5])
+  // 8 x 5 x 0.5 mm IR-transmitting sheet, with wide side and bottom glue lands around the opening.
   using IRSheetSourceRoad = placed(s870, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s872 = box(4.2, 4.2, 7.0, [22.880000000000013, -5.932882299599427, -8.0])
+  using s872 = box(8.2, 5.2, 7.0, [20.880000000000013, -6.8, -8.0])
   using s873 = placed(s872, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s874 = box(6.2, 6.2, 7.0, [21.880000000000013, -6.932882299599427, -8.0])
+  using s874 = box(10.2, 7.3, 7.0, [19.880000000000013, -7.8, -8.0])
   using s875 = placed(s874, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
   using s876 = box(300, 300, 200, [-150.0, -150.0, -200.0])
   using s877 = placed(s876, {"position": [-25.2, -23.204629026624822, 15.05402301095245], "quaternion": [0.36946227827088723, 0.36946227827088723, -0.60290764212679, 0.60290764212679]})
@@ -732,12 +732,12 @@ export default function build(selected?: string, shield?: Shield) {
   using s946 = cylinder(1.25, 0.1, [0.21999999999998465, -8.244999999999987, -0.7406399999999999])
   using s947 = union([s945, s946])
   using s948 = placed(s947, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
-  using s952 = box(4.0, 4.0, 0.5, [-27.419999999999984, -5.8328822995994365, -1.5])
-  // 4 x 4 x 0.5 mm IR-transmitting sheet, centered on the opening.
+  using s952 = box(8.0, 5.0, 0.5, [-29.419999999999984, -6.7, -1.5])
+  // 8 x 5 x 0.5 mm IR-transmitting sheet, with wide side and bottom glue lands around the opening.
   using IRSheetSourceWide = placed(s952, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s954 = box(4.2, 4.2, 7.0, [-27.519999999999985, -5.932882299599436, -8.0])
+  using s954 = box(8.2, 5.2, 7.0, [-29.519999999999985, -6.8, -8.0])
   using s955 = placed(s954, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
-  using s956 = box(6.2, 6.2, 7.0, [-28.519999999999985, -6.932882299599436, -8.0])
+  using s956 = box(10.2, 7.3, 7.0, [-30.519999999999985, -7.8, -8.0])
   using s957 = placed(s956, {"position": [0.0, -21.24415956860777, 8.926253508373748], "quaternion": [0.0, 0.8949343616020252, 0.4461978131098086, -0.0]})
   using s958 = box(300, 300, 200, [-150.0, -150.0, -200.0])
   using s959 = placed(s958, {"position": [25.2, -23.204629026625007, 15.05402301095254], "quaternion": [0.36946227827088723, 0.36946227827088723, -0.60290764212679, 0.60290764212679]})
@@ -799,11 +799,11 @@ export default function build(selected?: string, shield?: Shield) {
   using s1015 = union([s1005, s1006, s1007, s1008, s1009, s1010, s1011, s1012, s1014])
   using s1016 = placed(s1015, {"position": [25.2, -23.204629026625003, 15.054023010952536], "quaternion": [0.5224985647159511, 0.0, 0.0, 0.8526401643540907]})
   using s1017 = cut(s1004, s1016)
-  // Integral case walls around the centered square IR pockets.
+  // Integral case walls around the 8.2 x 5.2 mm IR pockets.
   using IRSealStock = compound([s916, s998])
   // Continuous rectangular frames joined to the floor and both insert mounts; local connector clearance.
   using CameraRearGuards = compound([s935, s1017])
-  // 18 x 6 apertures, straight rectangular chambers, and centered square IR pockets behind round mouths.
+  // 18 x 6 apertures, straight rectangular chambers, and 8.2 x 5.2 mm IR pockets behind round mouths.
   using LightingOpenings = compound([s856, s858, s860, s873, s866, s934, s938, s940, s942, s955, s948, s1016])
   using s1021 = union([BottomLensOpening, IRSealStock])
   using s1022 = union([s1021, CameraRearGuards])
@@ -875,7 +875,7 @@ export default function build(selected?: string, shield?: Shield) {
   using TipClipRidges = tipClips('ridge')
   using s1074 = union([LidFinished, TipClipFingers])
   using LidClipped = clean(s1074)
-  using BottomChanged = shield?.bottom(BottomLighting) ?? null
+  using BottomChanged = shield ? shield.bottom(BottomLighting) : revAMicCollar(BottomLighting)
   using s1076 = union([BottomChanged ?? BottomLighting, TipClipRidges])
   using BottomClipped = clean(s1076)
   const parts = {
@@ -935,4 +935,16 @@ export function tipClips(kind: 'finger' | 'ridge', sides = TipClipSides) {
   })
   try { return union(solids) }
   finally { solids.forEach(s => s[Symbol.dispose]()) }
+}
+
+/** Rev A MIC1 acoustic collar: 2.6 mm OD, 1.2 mm ID, ending 0.2 mm below Panda rev A (same coupling as rev B). */
+function revAMicCollar(shell: AnyShape) {
+  const floorOuter = 25.714384820081522, floorInner = 28.014384820081522
+  const top = 31.215584821160366 - 1.6 - 0.2
+  const x = 16.735, y = 27.06176897590069
+  using collar = cylinder(1.3, top - (floorInner - 0.2), [x, y, floorInner - 0.2])
+  using joined = union([shell, collar])
+  using bore = cylinder(0.6, top + 1 - (floorOuter - 1), [x, y, floorOuter - 1])
+  using opened = cut(joined, bore)
+  return clean(opened)
 }
