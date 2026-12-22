@@ -9,6 +9,7 @@ import { decodePreview } from './preview-data.ts'
 import { projectFolders, type Project } from './projects.ts'
 import { thumbnails } from './thumbnails.ts'
 import { documentProject, documentSVG, type Definition } from './document.ts'
+import { renderHomeHtml, renderProjectHtml, renderRobotsTxt, renderSitemapXml } from './seo.ts'
 
 const here = dirname(import.meta.dir)
 const args = process.argv.slice(2)
@@ -171,15 +172,16 @@ async function publish() {
     const home = await Bun.build({ entrypoints: [join(import.meta.dir, 'home.ts')], target: 'browser', format: 'esm', minify: true })
     if (!home.success) throw Error(home.logs.join('\n'))
     await writeFile(join(pending, 'home.js'), await home.outputs[0].text())
-    const html = (entry: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asius CAD</title><link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"></head><body><script type="module" src="/${entry}.js?v=${entry === 'home' ? homeRevision : viewerRevision}"></script></body></html>`
     await writeFile(join(pending, '_headers'), '/*\n  Cache-Control: no-cache, must-revalidate\n  X-Content-Type-Options: nosniff\n')
-    await writeFile(join(pending, 'index.html'), html('home'))
-    await writeFile(join(pending, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Project not found · Asius CAD</title><body><h1>Project not found</h1><a href="/">All projects</a></body></html>')
+    await writeFile(join(pending, 'index.html'), renderHomeHtml(projects, homeRevision))
+    await writeFile(join(pending, 'robots.txt'), renderRobotsTxt())
+    await writeFile(join(pending, 'sitemap.xml'), renderSitemapXml(projects))
+    await writeFile(join(pending, '404.html'), '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Project not found · Asius CAD</title><body><h1>Project not found</h1><a href="/">All projects</a></body></html>')
     await writeFile(join(pending, 'catalog.json'), JSON.stringify({ generated: new Date().toISOString(), viewerRevision, homeRevision, projects }))
     for (const project of projects) {
       const folder = join(pending, String(project.id))
       await mkdir(folder, { recursive: true })
-      await writeFile(join(folder, 'index.html'), html('site'))
+      await writeFile(join(folder, 'index.html'), renderProjectHtml(project, viewerRevision))
     }
     await thumbnails(root, pending, projects.filter(project => !project.document), viewerRevision)
     async function checkAssets(folder: string) {
