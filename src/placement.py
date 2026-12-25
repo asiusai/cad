@@ -24,7 +24,6 @@ BOARD_TITLES = {
     'gnss': 'GNSS',
     'harness-box': 'Harness Box',
     'harness-j533': 'Harness J533',
-    'harness-tester': 'Harness Tester',
     'hat': 'HAT',
     'lte': 'LTE',
     'usb-c': 'USB-C',
