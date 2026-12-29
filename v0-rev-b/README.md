@@ -1,6 +1,6 @@
 # v0 rev B
 
-V0 with Panda rev B, USB-C rev B (`usb-c/pcb/rev-b`, native source `kicad/usb-c`), and the GNSS shield board (`antenna/rev-a`, native source `kicad/antenna`). All other parts are the v0 parts. The outer case has the v0 size.
+V0 with Panda rev B, USB-C rev B (`usb-c/pcb/rev-b`, native source `kicad/usb-c`), and the GNSS shield board (`antenna/rev-a`, native source `kicad/antenna`). All other parts are the v0 parts. The roof is 1.32 mm higher than v0; the footprint keeps the v0 size.
 
 ## USB-C board
 
@@ -32,10 +32,9 @@ V0 with Panda rev B, USB-C rev B (`usb-c/pcb/rev-b`, native source `kicad/usb-c`
 - Panda rev B top-side parts keep at least 0.3 mm to the floor.
 - USB-C rev B parts that rev A does not have (eFuses U3 and U4, C5, and 0402 parts): 0 mm³ overlap. Smallest gaps: Dragon 1.15 mm, heatsink 1.45 mm, wide camera flex 1.63 mm, case bottom 1.85 mm, lid 4.95 mm. The other board parts are rev A parts at the same positions.
 - USB-C ground posts and the shield board: 1.75 mm.
-- Case screws (M2 x 8 mm): the tips go 0.78 mm into the 3 mm inserts. In v0 they go 2.78 mm.
+- Case screws (M2 x 10 mm): the tips go 2.78 mm into the 3 mm inserts, matching v0.
 
 ## Known open points
 
 - The KiCad export draws the 0.6 mm board as 0.63 mm (copper and mask). The model is 0.03 mm higher than nominal.
 - Panda rev B CN1 is 0.1 mm from the rev A position. The fan plug stays at the rev A position.
-- The case screws engage only about two threads of the inserts (see Clearances). An M2 x 10 mm screw reaches the v0 depth.

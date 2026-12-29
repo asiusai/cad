@@ -156,7 +156,7 @@ Its default retains the saved Asius population. Other components stay fixed.
 All screw drives are T6, with countersunk or domed heads. The M2 domed heads are 3.5 mm wide and 1.1 mm high. Threads are simplified.
 Countersunk lengths include the head; domed lengths are measured under the head.
 The fan mount shows three M2 × 4 mm countersunk screws as references; compute and V0 include them as physical BOM items.
-V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. V0 rev B also uses M2 × 8 mm case screws, on seats 2 mm higher. The case has flat head seats and blind screw-tip clearance below the camera inserts.
+V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 8 mm domed case screws. V0 rev B uses M2 × 10 mm domed case screws, on seats 2 mm higher. The case has flat head seats and blind screw-tip clearance below the camera inserts.
 Each camera has one M2 × 4 mm countersunk lens-fixing screw in the radial tapped hole of the holder barrel (`lens-mount` `setScrewHeight`, on the holder +Y side; the side is not verified). The tip touches the lens thread, so the head stands off the barrel.
 In V0, each camera build step holds its PCB, flex, holder, lens, lens-fixing screw, and four M2 × 6 mm screws (two into the holder, two into the case).
 The case build step (`fitCase` in `v0/case.ts`) holds the case parts, the diffusers, and the ten heat-set inserts. The case screws belong to the top assembly.
