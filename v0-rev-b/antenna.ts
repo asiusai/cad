@@ -49,8 +49,11 @@ export const patchRelief = () => {
 }
 export const shield: Shield = { roofLift, railSkin, postBottom: boardTop, screwSeat, patchPad: () => null, patchRelief, bottom }
 
-/** One loose printed spacer between the Dragon and the shield board. */
-const spacerAt = ([x, y]: [number, number]) => buildSpacer({ ...spacerParams.values, height: spacerHeight }, [x, y, dragonTop])
+/** One printed spacer between the Dragon and the shield board. The three 3.5 mm Dragon holes press-fit; H3 (3.2 mm Ethernet tab hole) stays loose. */
+const spacerAt = ([x, y]: [number, number], index: number) => buildSpacer(
+  { ...spacerParams.values, height: spacerHeight, pilotHeight: index === 1 ? 0 : spacerParams.values.pilotHeight },
+  [x, y, dragonTop],
+)
 
 /** The KiCad export uses board coordinates (X, -Y). Board point (100, 100) is the v0 origin. */
 export default function build() {
