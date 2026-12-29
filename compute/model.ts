@@ -13,6 +13,7 @@ import { spacerItem as usbCSpacerItem } from '../usb-c/spacer/model.ts'
 import * as sketch from './profiles.ts'
 import { component as external_dragon, withFactoryPorts } from "../dragon-q6a/model.ts"
 import { component as external_panda_rev_a } from "../hat/rev-a/model.ts"
+import { component as external_panda_rev_b } from "../hat/rev-b/model.ts"
 import { component as external_usb_c_rev_b } from "../usb-c/pcb/rev-b/model.ts"
 import { component as external_ufs } from "../ufs/model.ts"
 import { component as external_fan } from "../noctua-nf-a4x10-5v-pwm/model.ts"
@@ -20,19 +21,30 @@ await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
 export const nativeParts = ["G00015", "G01477", "G01402", "G01361", "G00002", "G01476", "USBCSpacer", "HeatsinkPandaScrew0", "HeatsinkPandaScrew1", "HeatsinkDragonScrew0", "HeatsinkDragonScrew1", "HeatsinkSpacer1", "HeatsinkSpacer2", "DragonThermalPad"] as const
 
-/** Build steps of the compute module: rev A (Panda rev A, USB-C rev A) and the shipping v0 (`v0-compute`, Panda rev B, USB-C rev B). */
-export const computeSteps = { a: { id: 'v0-compute-rev-a', name: 'Compute module rev A' }, b: { id: 'v0-compute', name: 'Compute module' } }
+/** Build step of the v0 compute module (Panda rev B, USB-C rev B). */
+export const computeStep = { id: 'v0-compute', name: 'Compute module' }
 
-/** `panda` replaces Panda rev A; it returns the board in the installed v0 frame.
- * `usbC` returns the USB-C board with its posts in the saved USB-C datum; the default is rev B.
+/** Panda rev B in the v0 frame: its bottom side faces the heatsink at Z=31.215584821160366.
+ * KiCad X 59.955 and Y 47.52177 (rev B H1 and H2 on the heatsink screws) map to the v0 origin. */
+const pandaRevBPose = { position: [59.955, 47.52177, 31.215584821160366] as [number, number, number], quaternion: [0, 1, 0, 0] as [number, number, number, number] }
+function pandaRevB() {
+  using board = external_panda_rev_b("board")
+  return placed(board, pandaRevBPose)
+}
+function pandaRevA() {
+  using board = external_panda_rev_a("board")
+  return placed(board, {"position": [-2.000000000000001, 0.24176897590069088, 31.215584821160366], "quaternion": [-6.123233995736766e-17, 1.0, 0.0, 0.0]})
+}
+
+/** `panda` returns the HAT board in the installed v0 frame (default: rev B).
+ * `usbC` returns the USB-C board with its posts in the saved USB-C datum (default: rev B).
  * `step` names the build step of the module; the robotics module has none. */
-function construct(selected?: string, stockPorts = false, panda?: () => AnyShape, usbC: () => AnyShape = () => external_usb_c_rev_b("board"), step: { id: string; name: string } | null = computeSteps.a) {
+function construct(selected?: string, stockPorts = false, panda: () => AnyShape = pandaRevB, usbC: () => AnyShape = () => external_usb_c_rev_b("board"), step: { id: string; name: string } | null = computeStep) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
   using s1074 = stockPorts ? withFactoryPorts() : external_dragon("G00015")
   using s1075 = placed(s1074, {"position": [3.8, 0.4417689759006907, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
-  using s1076 = panda ? null : external_panda_rev_a("board")
-  using s1077 = panda ? panda() : placed(s1076!, {"position": [-2.000000000000001, 0.24176897590069088, 31.215584821160366], "quaternion": [-6.123233995736766e-17, 1.0, 0.0, 0.0]})
+  using s1077 = panda()
   using cablePlug = fanConnector()
   // CN1 in the saved Panda rev-A datum. The 53398/51021 pair has a 5.7 mm mated height.
   using plugAtHeader = placed(cablePlug, { position: [-2, 23.25, -3.81], quaternion: [0, Math.SQRT1_2, -Math.SQRT1_2, 0] })
@@ -247,8 +259,8 @@ function oriented(selected?: string) {
 export default function build() { return oriented() }
 export function part(name: string) { return oriented(name) }
 
-// The robotics enclosure uses the unrotated v0 mounting datum.
-export function roboticsCompute() { return construct(undefined, true, undefined, undefined, null) }
+// The robotics enclosure uses the unrotated v0 mounting datum with Panda rev A and factory Dragon ports.
+export function roboticsCompute() { return construct(undefined, true, pandaRevA, undefined, null) }
 
-/** V0 rev B: the same module with other Panda and USB-C boards, in the unrotated v0 mounting datum. */
-export function computeWithBoards(panda: () => AnyShape, usbC: () => AnyShape) { return construct(undefined, false, panda, usbC, computeSteps.b) }
+/** Compute module in the unrotated v0 mounting datum. */
+export function installedCompute(selected?: string) { return construct(selected) }

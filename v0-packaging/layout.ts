@@ -7,7 +7,7 @@ export const box = { length: 150, width: 122, height: 63, board: 3, tuckDepth: 2
 /** Insert board: B-flute. */
 export const board = 3
 
-/** Device envelope of v0 rev B in its own frame (roof and mount rails at +Z, lens face at -Y). */
+/** Device envelope of v0 in its own frame (roof and mount rails at +Z, lens face at -Y). */
 export const device = { xMin: -46.17, xMax: 46.17, yMin: -49.34, yMax: 32.26, zMin: 1.46, zMax: 54.25 }
 export const deviceHeight = device.zMax - device.zMin
 

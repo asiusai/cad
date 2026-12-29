@@ -13,6 +13,7 @@ import { component as external_lens_wide } from "../lens-wide-1.7mm-ir/model.ts"
 import { component as external_lens_driver } from "../lens-cabin-1.7mm/model.ts"
 import { component as cam1Flex } from "../cam1-flex/rev-a/model.ts"
 import { component as cam23Flex } from "../cam23-flex/rev-b/model.ts"
+import { screwSeat } from "./antenna.ts"
 await init()
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
 /** Build steps of the cameras. The camera module holds the three cameras. */
@@ -25,9 +26,9 @@ export const cameraSteps = {
 /** M2 x 4 mm countersunk lens-fixing screw in the radial tapped hole of the holder barrel (holder +Y side; the side is not verified).
  * The tip touches the M12 lens thread, so the head stands off the barrel. */
 const lensScrew = { length: 4, head: 1, thread: 6, height: 1.6 + holder.bodyHeight + holder.setScrewHeight }
-/** `caseScrew` sets the length and head seat of the four case screws. V0 uses M2 x 8 mm screws on seats at Z=48.835584721160366.
+/** `caseScrew` sets the length and head seat of the four case screws. V0 uses M2 x 10 mm screws on seats at `screwSeat` (Z=50.835584721160366).
  * The default build returns the camera module, the heat-set inserts of the case (`Case inserts`, see `fitCase` in v0/case.ts), and the case screws. */
-export default function build(selected?: string, caseScrew = { length: 8, seat: 48.835584721160366 }) {
+export default function build(selected?: string, caseScrew = { length: 10, seat: screwSeat }) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
   using caseFastener = screw({ diameter: 2, length: caseScrew.length, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })

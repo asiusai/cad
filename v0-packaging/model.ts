@@ -1,10 +1,10 @@
 export const kind = 'assembly'
 export const preview = true
-// V0 shipping pack: FEFCO 0427 box, three-piece corrugated insert, v0 rev B, OBD-C cable, two mounts, swab, card.
+// V0 shipping pack: FEFCO 0427 box, three-piece corrugated insert, v0, OBD-C cable, two mounts, swab, card.
 import { init, defineParams, type AnyShape } from 'brepjs'
 import { assembly } from '../src/assembly.ts'
 import { placed } from '../src/geometry.ts'
-import device from '../v0-rev-b/model.ts'
+import device from '../v0/model.ts'
 import mount from '../mount/model.ts'
 import mailer from './box.ts'
 import { cradle, tray, topPad, flatBlanks } from './insert.ts'

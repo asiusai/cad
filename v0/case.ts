@@ -8,55 +8,31 @@ import type { Components } from '../src/model.ts'
 import { computeOpenings } from './compute-openings.ts'
 import * as sketch from './profiles.ts'
 import { chamferWhere, rounded, extrude } from '../src/sketch.ts'
+import { computeHoles, roofLift, railSkin, boardTop, screwSeat, patchRelief } from './antenna.ts'
+import bottom from './bottom.ts'
 await init()
+export { computeHoles }
 export const source = {"file": "hardware/freecad/v0/v0.FCStd", "sha256": "e4743526fd3e6e0c22650c9fdee456271cd1b4964f128801ba349957e0f5503e"}
-/** Dragon mounting holes. The four case screws pass through them. */
-export const computeHoles: [number, number][] = [
-  [19.010834, 24.47789897590065], [34.9722870501, -23.5940693025], [-38.989177, -24.5220030241], [-38.989177, 24.47789897590065],
-]
-/** A GNSS shield board on the Dragon and the Panda rev B bottom-shell changes (v0 rev B). Without it, `build` makes the saved v0 case. */
-export type Shield = {
-  /** Rise of the roof and the mount rails. */
-  roofLift: number
-  /** Plastic below each side track. */
-  railSkin: number
-  /** The lid posts press on the shield board at this height. */
-  postBottom: number
-  /** Case-screw head seat. */
-  screwSeat: number
-  /** Solid roof above the patch, or null. */
-  patchPad: () => AnyShape | null
-  /** Space for the patch in the roof, or null. */
-  patchRelief: () => AnyShape | null
-  /** Changes to the finished bottom shell for another Panda, or null. */
-  bottom: (shell: AnyShape) => AnyShape | null
-}
-/** Ops part IDs of the case parts. The case build step holds them and the heat-set inserts (see v0/parts.ts).
- * Rev A is the saved v0 case. Rev B (with a shield) has other shells and is the case of the shipping v0 (`v0-case`). */
+/** Ops part IDs of the case parts. The case build step (`v0-case`) holds them, the diffusers, and the heat-set inserts (see v0/parts.ts). */
 export const caseItems = {
-  steps: { a: { id: 'v0-case-rev-a', name: 'Case rev A' }, b: { id: 'v0-case', name: 'Case' } },
+  step: { id: 'v0-case', name: 'Case' },
   shells: {
-    a: { bottom: { id: 'v0-case-bottom', name: 'Case bottom rev A', project: 'v0', type: '3dprint' }, top: { id: 'v0-case-top', name: 'Case top rev A', project: 'v0', type: '3dprint' } },
-    b: { bottom: { id: 'v0-case-bottom-rev-b', name: 'Case bottom rev B', project: 'v0-rev-b', type: '3dprint' }, top: { id: 'v0-case-top-rev-b', name: 'Case top rev B', project: 'v0-rev-b', type: '3dprint' } },
+    bottom: { id: 'v0-case-bottom-rev-b', name: 'Case bottom rev B', project: 'v0', type: '3dprint' },
+    top: { id: 'v0-case-top-rev-b', name: 'Case top rev B', project: 'v0', type: '3dprint' },
   },
   diffuser: { id: 'clarex-dr-40sx-diffuser-21x9x1', name: 'CLAREX DR-40SX diffuser, 21 x 9 x 1 mm' },
 }
-/** The case build step `step`: the case parts and the heat-set inserts of `hardware` (v0/parts.ts). Also returns the other hardware groups. */
-export function fitCase(shells: Assembly, hardware: Assembly, step: { id: string; name: string }) {
+/** The case build step: the case parts and the heat-set inserts of `hardware` (v0/parts.ts). Also returns the other hardware groups. */
+export function fitCase(shells: Assembly, hardware: Assembly, step = caseItems.step) {
   const { 'Case inserts': inserts, ...groups } = hardware.cadParts
   return { shell: buildStep(assembly({ ...shells.cadParts, Inserts: inserts as Components }), step), groups }
 }
-/** Saved v0 lid posts: 0.3 mm above the Dragon, 0.6 mm end bevels, domed screw heads on flat seats. */
-const savedPosts = { bottom: 45.11558482116037, bevel: 0.6, bevelRadius: 2.4, seat: 48.835584721160366 }
 /** Move the front edge of a saved roof outline or edge selector by `shift`, and shorten the two side edges to match. */
 const shiftFront = (value: any, front: number, side: number, shift: number): any => Array.isArray(value) ? value.map(v => shiftFront(v, front, side, shift))
   : typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, v]) => [key, shiftFront(v, front, side, shift)]))
   : Math.abs(value - front) < 1e-9 ? value + shift : Math.abs(value - side) < 1e-9 ? value - shift : value
-export default function build(selected?: string, shield?: Shield) {
-  // A case with a shield is the rev B case.
-  const shells = shield ? caseItems.shells.b : caseItems.shells.a
-  const roofLift = shield?.roofLift ?? 0, railSkin = shield?.railSkin ?? 1
-  const posts = shield ? { bottom: shield.postBottom, bevel: 0.3, bevelRadius: 2.7, seat: shield.screwSeat } : savedPosts
+export default function build(selected?: string) {
+  const posts = { bottom: boardTop, bevel: 0.3, bevelRadius: 2.7, seat: screwSeat }
   const postTop = 52.92625881029645 + roofLift, boreTop = 54.82625881029644 + roofLift
   // A lifted roof keeps its front edge on the sloped optical cover, so the wall thickness stays the same.
   const frontShift = roofLift * (49.330683886645865 - 19.24623391278503) / (70 - 13.41937873877309)
@@ -767,26 +743,24 @@ export default function build(selected?: string, shield?: Shield) {
   using s1072 = cut(LidCameraClearance, InductorClearance)
   // Finished lid with the accepted local inductor relief.
   using LidRelieved = clean(s1072)
-  // With a shield board, the roof has space for the GNSS patch between the mount rails.
-  using PatchPad = shield?.patchPad() ?? null
-  using PatchRelief = shield?.patchRelief() ?? null
-  using s1073 = PatchPad ? union([LidRelieved, PatchPad]) : null
-  using s1075 = PatchRelief ? cut(s1073 ?? LidRelieved, PatchRelief) : null
-  using LidPatch = s1075 ? clean(s1075) : null
-  const LidFinished = LidPatch ?? LidRelieved
-  // Front-tip clips hold the lower edge of the road-camera plate against the bottom underside wall.
-  using TipClipFingers = tipClips('finger')
-  using TipClipRidges = tipClips('ridge')
-  using s1074 = union([LidFinished, TipClipFingers])
+  // Space in the roof for the GNSS patch between the mount rails.
+  using PatchRelief = patchRelief()
+  using s1075 = cut(LidRelieved, PatchRelief)
+  using LidFinished = clean(s1075)
+  // Front-tip locks hold the lower edge of the road-camera plate against the bottom underside wall.
+  using TipLockHooks = tipLocks('hook')
+  using TipLockCatchesRaw = tipLocks('catch')
+  using TipLockCatches = common(TipLockCatchesRaw, Exterior)
+  using s1074 = union([LidFinished, TipLockHooks])
   using LidClipped = clean(s1074)
-  using BottomChanged = shield ? shield.bottom(BottomLighting) : revAMicCollar(BottomLighting)
-  using s1076 = union([BottomChanged ?? BottomLighting, TipClipRidges])
+  using BottomChanged = bottom(BottomLighting)
+  using s1076 = union([BottomChanged, TipLockCatches])
   using BottomClipped = clean(s1076)
   const parts = {
     "Extrude105_left_led": item(colorShape(DiffuserRoad, greenDiffuser), caseItems.diffuser),
     "Extrude105_right_led": item(colorShape(DiffuserWide, greenDiffuser), caseItems.diffuser),
-    "CameraSupportBottom": item(colorShape(BottomClipped, blackPlastic), shells.bottom),
-    "Chamfer11_top": item(colorShape(LidClipped, blackPlastic), shells.top),
+    "CameraSupportBottom": item(colorShape(BottomClipped, blackPlastic), caseItems.shells.bottom),
+    "Chamfer11_top": item(colorShape(LidClipped, blackPlastic), caseItems.shells.top),
   }
   if (selected) {
     if (!(selected in parts)) throw Error("Unknown V0 part: " + selected)
@@ -795,20 +769,18 @@ export default function build(selected?: string, shield?: Shield) {
   return assembly(parts)
 }
 
-// Front-tip detent clips on both side walls. The lid and bottom part on the plane through TipSeam with normal TipU.
-// Local clip frame: X = case X, Y = TipU (seam offset s, road-face side positive), Z = TipW (outward normal of the
-// bottom underside wall, 0 on its outer surface). The lid plate inner face is at s = -1; side wall inner faces at X = +-43.5.
-// A flexible lid finger runs back along each side wall. Its rounded bump settles just behind a rounded wall ridge.
-// Both bumps are 0.3 mm cosine profiles over 1.6 mm (30 degree steepest flank). The 1 mm finger bends 0.2 mm to pass,
-// about 1.5 % strain at its root over a 4.5 mm span: within repeated-use snap-fit limits for ASA and PETG, with the
-// bending across the print layers. The lid clicks on and pulls off by hand, and the bumps hold the plate's lower corners in.
-// A shorter finger would strain more than ASA takes repeatedly.
+// Rigid 45-degree slide-down front-tip locks in both open nose corners (clear of Road and Wide cameras at |X| <= 37.2).
+// Local frame: X = case X, Y = TipU (seam offset s, road face positive; -s is +Z_print for Case top at X118),
+// Z = TipW (outward normal of the bottom underside wall; -Z is height up from the underside outer face).
+// Lowering the lid straight down (-Z_cad) moves along (-0.47, -0.88) in (s, -w), steeper than the 45-degree catch ramp,
+// so the rigid lid hook drops freely past the bottom catch block and seats 0.14 mm behind its 4.5 mm diagonal face.
+// Once the four top M2 screws clamp Z, any outward pull or pivot drives directly into the solid bottom catch block.
+// Every face on Case top is 0 or 45 degrees (zero supports, zero flexing across Z layers).
 const TipU: [number, number, number] = [0, -0.8829475928589269, 0.4694715627858908]
 const TipSeam: [number, number, number] = [0, -37.57409214917108, 33.40025749352411]
 const TipWallOuter = 11.310745
-const TipSideWall = 43.5
-export const TipClipSides = [-1, 1]
-export function tipClips(kind: 'finger' | 'ridge', sides = TipClipSides) {
+export const TipLockSides = [-1, 1]
+export function tipLocks(kind: 'hook' | 'catch', sides = TipLockSides) {
   const w = [0, -TipU[2], TipU[1]]
   const along = TipWallOuter - (w[1]! * TipSeam[1] + w[2]! * TipSeam[2])
   const theta = Math.atan2(TipU[2], TipU[1])
@@ -816,37 +788,19 @@ export function tipClips(kind: 'finger' | 'ridge', sides = TipClipSides) {
     position: [0, TipSeam[1] + along * w[1]!, TipSeam[2] + along * w[2]!] as [number, number, number],
     quaternion: [Math.sin(theta / 2), 0, 0, Math.cos(theta / 2)] as [number, number, number, number],
   }
-  const height = 0.3, base = 1.6, thickness = 1, clearance = 0.1
-  const reach = height + clearance  // finger face to wall
-  const fingerCrest = -6
-  const ridgeCrest = fingerCrest + 0.715  // flanks 0.05 mm apart when seated
-  // Cosine bump from s = crest - base / 2 to crest + base / 2, as (s, height above its face).
-  const bump = (crest: number) => Array.from({ length: 13 }, (_, i) => [crest - base / 2 + i * base / 12, height * (1 - Math.cos(2 * Math.PI * i / 12)) / 2] as const)
+  // 2D section in (s, -w): bottom catch ramp is (-w) - s = 10.1; lid hook face is (-w) - s = 10.3 (0.14 mm normal clearance).
+  const profile: [number, number][] = kind === 'catch'
+    ? [[-1.3, 1.5], [-1.3, 7.2], [-2.9, 7.2], [-8.6, 1.5]]
+    : [[-0.5, 7.8], [-2.5, 7.8], [-6.3, 4.0], [-7.9, 4.0], [-7.9, 5.6], [-3.7, 9.8], [-0.5, 9.8]]
   const solids = sides.map(side => {
-    const X = (offset: number) => side * (TipSideWall - offset)  // offset from the wall into the case
-    const outline: [number, number][] = kind === 'ridge'
-      // Ridge on the bottom side wall, 0.3 mm embedded; 12.2 mm long so it meets the finger along its whole lowering path.
-      ? [[X(-0.3), ridgeCrest - base / 2], ...bump(ridgeCrest).map(([s, h]) => [X(h), s] as [number, number]), [X(-0.3), ridgeCrest + base / 2]]
-      // Lid finger rooted 0.5 mm into the plate with a 0.5 mm gusset; bump at its tip, 0.3 mm lead chamfer.
-      : [[X(reach + thickness + 0.5), -0.5], [X(reach), -0.5], ...bump(fingerCrest).reverse().map(([s, h]) => [X(reach - h), s] as [number, number]),
-        [X(reach + 0.3), -7.1], [X(reach + thickness), -7.1], [X(reach + thickness), -1.5], [X(reach + thickness + 0.5), -1]]
-    const [from, to] = kind === 'ridge' ? [-7.8, -20.0] : [-8.3, -15.3]
-    const points = outline.map(([x, s]) => [x, s, from])
-    using local = prism([[points.map((p, i) => ({ line: [p, points[(i + 1) % points.length]!] as [[number, number, number], [number, number, number]] }))]], [0, 0, to - from])
+    const [x0, x1] = kind === 'catch'
+      ? (side < 0 ? [-44.2, -38.3] : [38.3, 44.2])
+      : (side < 0 ? [-41.0, -38.4] : [38.4, 41.0])
+    const pts = profile.map(([s, nw]) => [x0, s, -nw] as [number, number, number])
+    const loop = pts.map((p, i) => ({ line: [p, pts[(i + 1) % pts.length]!] as [[number, number, number], [number, number, number]] }))
+    using local = prism([[loop]], [x1 - x0, 0, 0])
     return placed(local, pose)
   })
   try { return union(solids) }
   finally { solids.forEach(s => s[Symbol.dispose]()) }
-}
-
-/** Rev A MIC1 acoustic collar: 2.6 mm OD, 1.2 mm ID, ending 0.2 mm below Panda rev A (same coupling as rev B). */
-function revAMicCollar(shell: AnyShape) {
-  const floorOuter = 25.714384820081522, floorInner = 28.014384820081522
-  const top = 31.215584821160366 - 1.6 - 0.2
-  const x = 16.735, y = 27.06176897590069
-  using collar = cylinder(1.3, top - (floorInner - 0.2), [x, y, floorInner - 0.2])
-  using joined = union([shell, collar])
-  using bore = cylinder(0.6, top + 1 - (floorOuter - 1), [x, y, floorOuter - 1])
-  using opened = cut(joined, bore)
-  return clean(opened)
 }

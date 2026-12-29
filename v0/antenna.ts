@@ -5,12 +5,14 @@
 import { init } from 'brepjs'
 import { box, cylinder, compound, placed } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
-import { computeHoles, type Shield } from '../v0/case.ts'
 import { component as antennaBoard } from '../antenna/rev-a/model.ts'
 import buildSpacer, { params as spacerParams } from '../antenna/spacer/model.ts'
-import bottom from './bottom.ts'
 await init()
 
+/** Dragon mounting holes. The four case screws pass through them. */
+export const computeHoles: [number, number][] = [
+  [19.010834, 24.47789897590065], [34.9722870501, -23.5940693025], [-38.989177, -24.5220030241], [-38.989177, 24.47789897590065],
+]
 /** Installed Dragon board face on the windshield side. */
 const dragonTop = 44.815584821160364
 /** Top of the cabin camera flex and its printed polarity mark, which lie on the UFS module. The board rests on them. */
@@ -28,15 +30,15 @@ export const patch = { size: 25, center: [1.8, 15.0] as [number, number], pin: [
 export const patchTop = boardBottom - exportBottom + 4.715
 export const jointTop = boardBottom - exportBottom + 5.015
 
-/** Saved v0 heights: inside of the roof, floor of the side tracks, floor of the centre guide. */
-const inside = 50.926258810296446, trackFloor = 48.80625881029645, guide = 52.12625881029645
+/** Saved v0 base heights: floor of the side tracks, floor of the centre guide. */
+const trackFloor = 48.80625881029645, guide = 52.12625881029645
 /** 0.2 mm air above the patch and its pin joint (0.27 mm at nominal sizes), and 0.5 mm of plastic below the centre guide. */
 const patchGap = 0.2, guideSkin = 0.5
 /** The roof and the mount rails rise until the guide floor is `guideSkin` above the patch pocket. */
 export const roofLift = patchTop + patchGap + guideSkin - guide
 /** The rail ribs rest on the board and clamp it: the plastic below each side track fills the rise. */
 export const railSkin = trackFloor + roofLift - boardTop
-/** Case-screw head seat, 2 mm above v0. The M2 x 10 mm case screws reach the v0 depth in the inserts. */
+/** Case-screw head seat, 2 mm above the saved base seat. The M2 x 10 mm case screws reach the 2.78 mm insert depth. */
 export const screwSeat = 48.835584721160366 + 2
 
 /** Pocket in the roof over the patch (0.5 mm margin) and a deeper relief over the pin joint. The pocket starts at the board,
@@ -47,7 +49,6 @@ export const patchRelief = () => {
   using joint = cylinder(1.5, jointTop + patchGap - floor, [patch.pin[0], patch.pin[1], floor])
   return compound([pocket, joint])
 }
-export const shield: Shield = { roofLift, railSkin, postBottom: boardTop, screwSeat, patchPad: () => null, patchRelief, bottom }
 
 /** One printed spacer between the Dragon and the shield board. The three 3.5 mm Dragon holes press-fit; H3 (3.2 mm Ethernet tab hole) stays loose. */
 const spacerAt = ([x, y]: [number, number], index: number) => buildSpacer(

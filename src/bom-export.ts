@@ -1,6 +1,6 @@
 // Print the multi-level BOM of CAD projects as JSON on stdout. Ops imports it (the item IDs are Ops part IDs).
 //
-//   bun src/bom-export.ts harnesses/toyota-a v0-rev-b=asius-v0
+//   bun src/bom-export.ts harnesses/toyota-a v0=asius-v0
 //
 // `project=root` names the root assembly of a model project whose main node is no build step.
 // A parts-only project (project.ts) has its definition as the root. Progress goes to stderr.

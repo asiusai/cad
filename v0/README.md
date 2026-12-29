@@ -1,0 +1,40 @@
+# v0
+
+Asius v0 with Panda rev B (`hat/rev-b`), USB-C rev B (`usb-c/pcb/rev-b`), the GNSS shield board (`antenna/rev-a`), and the rev B enclosure (`v0-case`).
+
+## USB-C board
+
+- Rev B has no EDL circuit. The board is 38.9 x 14.03 mm, 7.5 mm shorter than rev A at the J1 end. J1, J2, and J3 keep their rev A positions, so the board uses the same placement and case USB openings.
+- 13 signal pins and 4 Mill-Max 9022 ground posts sit at the J3 pads.
+- The USB-C spacer is 46.4 x 14.03 mm. It extends 7.5 mm past the rev B board end, between the Dragon and the free space where the rev A EDL end was.
+
+## Shield board
+
+- 84.0 x 55.95 mm, two copper layers, 0.6 mm, R4 corners. Solid copper over the whole board.
+- Notches give access to the Dragon camera connectors with the board fitted: the front notch for J7 and J16, the left notch for J14.
+- The board rests on the cabin camera flex, which lies on the UFS module (flex top Z 47.98). Four printed spacers (`antenna/spacer`, 4.5 mm OD, 2.22 mm ID, 3.16 mm body height) stand on the Dragon at the case screw holes. The three `3.5 mm` Dragon holes (`H1`, `H2`, `H4`) use a `3.68 mm` OD x `1.4 mm` press-fit pilot stub (`0.2 mm` tip chamfer); `H3` (`3.2 mm` Ethernet tab hole) uses a plain spacer (`pilotHeight: 0`). Print the press-fit spacers upside down (flat 4.5 mm face on bed, pilot up), no supports, with `wall_generator: arachne` so the pilot slices as two concentric `0.38-0.39 mm` ASA walls. The lid posts and the rail ribs press the board, and the M2 x 10 mm case screws clamp the stack.
+- A 25 x 25 x 4 mm pin-fed patch (Bat Wireless BWGNSCNX25-25W4, fitted by hand; other pin-fed patches fit the same hole) sits between the rail ribs, its centre at X 1.8, Y 15.0, the pin 2.5 mm to +X, clear of the UFS module and the flex.
+- The roof and the mount rails sit 1.32 mm above the rev A envelope. The roof has a pocket over the patch (0.2 mm air, 0.5 mm plastic below the centre guide). The pocket also cuts the rounded rear shoulder of the roof; 1.0 mm of wall remains there.
+- The plastic below the side tracks fills the rise, so the rail ribs rest on the board.
+- The U.FL receptacle is on the Dragon side at X 10.5, Y 21.5, above an area of the Dragon without parts. A U.FL cable goes to Panda J1 around the rear edge of the Dragon.
+- Two spare holes sit above the heatsink screws.
+
+## Case shells
+
+- **Front-tip locks**: Rigid 45-degree slide-down interlocks in both nose corners (`|X| = 38.4..41.0` hooks on the lid, `|X| = 38.3..44.2` catches on the bottom shell, `4.5 mm` diagonal engagement, `0.14 mm` normal clearance). Lowering the lid straight down drops the hooks behind the catches with zero collision; tightening the four top M2 x 10 mm screws locks the nose closed against outward pull. Every hook face prints at 0 or 45 degrees with no supports on the lid.
+- **Speaker pocket (LS1)**: CMS-160903-18S-X8 (16 x 9 x 3.0 mm) sits in a 16.4 x 9.4 mm pocket with a 0.9 mm floor, 1.2 mm walls ending 0.2 mm below the Panda, and 0.2 mm lead-ins. Sound opening is 12 x 5 mm R1 inside the 13.6 x 6.6 mm speaker window.
+- **Microphone port (MIC1)**: ZTS6872SE bottom port uses a 1.2 mm floor hole under the 0.6 mm PCB hole at X -31.645, Y 26.824, with a 2.6 mm collar ending 0.2 mm below the Panda.
+
+## Clearances (model)
+
+- LS1 and the bottom shell: 0 mm³ overlap. The speaker rests on the pocket floor.
+- Shield board and lid: 0 mm³ overlap. Patch: 0.2 mm to the roof pocket at nominal size.
+- Panda rev B top-side parts keep at least 0.3 mm to the floor.
+- USB-C rev B parts (eFuses U3 and U4, C5, and 0402 parts): 0 mm³ overlap. Smallest gaps: Dragon 1.15 mm, heatsink 1.45 mm, wide camera flex 1.63 mm, case bottom 1.85 mm, lid 4.95 mm.
+- USB-C ground posts and the shield board: 1.75 mm.
+- Case screws (M2 x 10 mm): the tips go 2.78 mm into the 3 mm inserts.
+
+## Known open points
+
+- The KiCad export draws the 0.6 mm board as 0.63 mm (copper and mask). The model is 0.03 mm higher than nominal.
+- Panda rev B CN1 is 0.1 mm from the rev A position. The fan plug stays at the rev A position.

@@ -60,7 +60,7 @@ export default function build(p = params.values) {
   using bottom = tray()
   using top = lid()
   using installed = roboticsCompute()
-  using hardware = v0Parts()
+  using hardware = v0Parts(undefined, { length: 8, seat: 48.835584721160366 })
   // The v0 cameras are build steps, and their case inserts are in the v0 case. Here each camera keeps its two inserts.
   const original = (hardware.cadParts.Cameras as Assembly).cadParts as Record<Camera, Assembly>
   const inserts = hardware.cadParts['Case inserts'] as Components
