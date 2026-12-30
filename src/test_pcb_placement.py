@@ -102,6 +102,7 @@ class PlacementTest(unittest.TestCase):
             'cam/rev-a',
             'cam/rev-b',
             'cam1-flex/rev-a',
+            'cam1-flex/rev-b',
             'cam23-flex/rev-a',
             'cam23-flex/rev-b',
             'gnss/pcb/rev-a',

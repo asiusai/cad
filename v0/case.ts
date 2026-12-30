@@ -8,7 +8,7 @@ import type { Components } from '../src/model.ts'
 import { computeOpenings } from './compute-openings.ts'
 import * as sketch from './profiles.ts'
 import { chamferWhere, rounded, extrude } from '../src/sketch.ts'
-import { computeHoles, roofLift, railSkin, boardTop, screwSeat, patchRelief } from './antenna.ts'
+import { computeHoles, roofLift, railSkin, boardTop, screwSeat, patchRelief, heatsinkScrewRelief } from './antenna.ts'
 import bottom from './bottom.ts'
 await init()
 export { computeHoles }
@@ -743,9 +743,10 @@ export default function build(selected?: string) {
   using s1072 = cut(LidCameraClearance, InductorClearance)
   // Finished lid with the accepted local inductor relief.
   using LidRelieved = clean(s1072)
-  // Space in the roof for the GNSS patch between the mount rails.
+  // Space in the roof for the GNSS patch between the mount rails, and relief in the right rail rib for the H5 heatsink screw head.
   using PatchRelief = patchRelief()
-  using s1075 = cut(LidRelieved, PatchRelief)
+  using H5ScrewRelief = heatsinkScrewRelief()
+  using s1075 = cut(LidRelieved, PatchRelief, H5ScrewRelief)
   using LidFinished = clean(s1075)
   // Front-tip locks hold the lower edge of the road-camera plate against the bottom underside wall.
   using TipLockHooks = tipLocks('hook')

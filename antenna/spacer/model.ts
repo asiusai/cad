@@ -6,11 +6,12 @@ import { item } from '../../src/bom.ts'
 
 await init()
 
-/** Printed M2 spacer between the Dragon and the GNSS shield board of v0. Four sit on the case screws. */
+/** Printed M2 spacer between the Dragon and the GNSS shield board of v0. Five sit between the boards (H1, H2, H4, H5, H6). */
 export const spacerItem = { id: 'v0-antenna-spacer', name: 'Antenna board spacer', project: 'antenna/spacer', type: '3dprint' }
 /** The height fills the gap from the Dragon to the top of the cabin camera flex (`v0/antenna.ts`).
- * The pilot stub press-fits into the 3.5 mm Dragon mounting holes (H1, H2, H4; use pilotHeight 0 for H3 3.2 mm hole).
- * Print upside down (X180, flat 4.5 mm face on bed, pilot pointing up), no supports, `wall_generator: arachne`
+ * The pilot stub press-fits into the four 3.5 mm Dragon mounting holes (H1, H2, H4 case holes and H5 heatsink hole).
+ * Use pilotHeight 0 (flat spacer) at the H6 NVMe heatsink hole. Leave the H3 3.2 mm Ethernet tab hole empty.
+ * Print the press-fit spacers upside down (X180, flat 4.5 mm face on bed, pilot pointing up), no supports, `wall_generator: arachne`
  * so the 3.68 mm pilot over the 2.22 mm bore slices as two concentric ~0.38-0.39 mm walls in ASA. */
 export const params = defineParams({
   height: { type: 'number', default: 3.16, min: 1, max: 10, unit: 'mm' },

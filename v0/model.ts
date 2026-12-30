@@ -5,7 +5,7 @@ import { assembly } from '../src/assembly.ts'
 import caseParts, { fitCase } from './case.ts'
 import hardware from './parts.ts'
 import { installedCompute, nativeParts as computeParts } from '../compute/model.ts'
-import antenna from './antenna.ts'
+import antenna, { boardTop } from './antenna.ts'
 export { source } from './case.ts'
 export const labels = {
   "CameraSupportBottom": "Case bottom",
@@ -22,10 +22,13 @@ export const labels = {
   "Extrude105_right_led": "Right diffuser",
 }
 
+/** The two Dragon-side heatsink screws (M2 x 10 mm) clamp the GNSS antenna board and its H5/H6 spacers directly to the compute module. */
+const antennaHeatsinkScrew = { length: 10, seat: boardTop }
+
 export default function build() {
   using shells = caseParts()
   using components = hardware()
-  using module = installedCompute()
+  using module = installedCompute(undefined, antennaHeatsinkScrew)
   using gnss = antenna()
   // Build steps: the case (shells, diffusers, inserts), the compute module, the GNSS antenna board, and the camera module.
   const { shell, groups } = fitCase(shells, components)
@@ -34,7 +37,7 @@ export default function build() {
 }
 
 export function part(name: string) {
-  if ((computeParts as readonly string[]).includes(name)) return installedCompute(name)
+  if ((computeParts as readonly string[]).includes(name)) return installedCompute(name, antennaHeatsinkScrew)
   if (['CameraSupportBottom', 'Chamfer11_top', 'Extrude105_left_led', 'Extrude105_right_led'].includes(name)) return caseParts(name)
   if (name === 'GNSS antenna') return antenna()
   return hardware(name)

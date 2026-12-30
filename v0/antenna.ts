@@ -9,9 +9,13 @@ import { component as antennaBoard } from '../antenna/rev-a/model.ts'
 import buildSpacer, { params as spacerParams } from '../antenna/spacer/model.ts'
 await init()
 
-/** Dragon mounting holes. The four case screws pass through them. */
+/** Dragon mounting holes. The four case screws pass through them. Index 1 (`[34.97, -23.59]`) is the 3.2 mm Ethernet tab hole. */
 export const computeHoles: [number, number][] = [
   [19.010834, 24.47789897590065], [34.9722870501, -23.5940693025], [-38.989177, -24.5220030241], [-38.989177, 24.47789897590065],
+]
+/** Dragon heatsink screw holes (`H5` front-right 3.5 mm hole, `H6` NVMe hole). Two M2 x 10 mm screws fix the antenna board to the compute module here. */
+export const heatsinkHoles: [number, number][] = [
+  [19.0112, -24.52203102409931], [-30.1812, 15.899068975900692],
 ]
 /** Installed Dragon board face on the windshield side. */
 const dragonTop = 44.815584821160364
@@ -50,9 +54,26 @@ export const patchRelief = () => {
   return compound([pocket, joint])
 }
 
-/** One printed spacer between the Dragon and the shield board. The three 3.5 mm Dragon holes press-fit; H3 (3.2 mm Ethernet tab hole) stays loose. */
-const spacerAt = ([x, y]: [number, number], index: number) => buildSpacer(
-  { ...spacerParams.values, height: spacerHeight, pilotHeight: index === 1 ? 0 : spacerParams.values.pilotHeight },
+/** Relief in the right mount-rail rib for the M2 domed heatsink screw head on top of the antenna board at H5.
+ * Opens cleanly into the right mount track floor (Z=50.123), leaving 0.41 mm air below the slide-on mount. H6 already has 2.54 mm of clear air. */
+export const heatsinkScrewRelief = () => {
+  const [x, y] = heatsinkHoles[0]!
+  return cylinder(2.2, trackFloor + roofLift - boardTop + 0.2, [x, y, boardTop - 0.1])
+}
+
+/** Five printed spacers between the Dragon and the shield board:
+ * - Four 3.5 mm press-fit spacers at the four regular Dragon mounting holes (H1, H2, H4 case holes and H5 heatsink hole).
+ * - One flat spacer (pilotHeight 0) at the NVMe heatsink hole (H6).
+ * - The 3.2 mm Ethernet tab hole (H3, computeHoles[1]) stays empty. */
+const spacerPositions: { xy: [number, number]; pressFit: boolean }[] = [
+  { xy: computeHoles[0]!, pressFit: true },
+  { xy: computeHoles[2]!, pressFit: true },
+  { xy: computeHoles[3]!, pressFit: true },
+  { xy: heatsinkHoles[0]!, pressFit: true },
+  { xy: heatsinkHoles[1]!, pressFit: false },
+]
+const spacerAt = ({ xy: [x, y], pressFit }: { xy: [number, number]; pressFit: boolean }) => buildSpacer(
+  { ...spacerParams.values, height: spacerHeight, pilotHeight: pressFit ? spacerParams.values.pilotHeight : 0 },
   [x, y, dragonTop],
 )
 
@@ -60,7 +81,7 @@ const spacerAt = ([x, y]: [number, number], index: number) => buildSpacer(
 export default function build() {
   using board = antennaBoard('board')
   using pcb = placed(board, { position: [-100, 100, boardBottom - exportBottom], quaternion: [0, 0, 0, 1] })
-  const spacers = computeHoles.map(spacerAt)
+  const spacers = spacerPositions.map(spacerAt)
   try { return assembly({ PCB: pcb, Spacers: assembly(Object.fromEntries(spacers.map((s, i) => ['Spacer' + (i + 1), s]))) }) }
   finally { spacers.forEach(s => s[Symbol.dispose]()) }
 }

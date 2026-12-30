@@ -155,7 +155,7 @@ Its default retains the saved Asius population. Other components stay fixed.
 All screw drives are T6, with countersunk or domed heads. The M2 domed heads are 3.5 mm wide and 1.1 mm high. Threads are simplified.
 Countersunk lengths include the head; domed lengths are measured under the head.
 The fan mount shows three M2 × 4 mm countersunk screws as references; compute and V0 include them as physical BOM items.
-V0 uses M2 × 6 mm domed screws for the cameras and compute assembly, and M2 × 10 mm domed case screws. The case has flat head seats and blind screw-tip clearance below the camera inserts.
+V0 uses M2 × 6 mm domed screws for the cameras and the Panda side of the heatsink, and M2 × 10 mm domed screws for the four case holes and the two Dragon-side heatsink holes that fix the GNSS shield board to the compute module. The case has flat head seats and blind screw-tip clearance below the camera inserts.
 Each camera has one M2 × 4 mm countersunk lens-fixing screw in the radial tapped hole of the holder barrel (`lens-mount` `setScrewHeight`, on the holder +Y side; the side is not verified). The tip touches the lens thread, so the head stands off the barrel.
 In V0, each camera build step holds its PCB, flex, holder, lens, lens-fixing screw, and four M2 × 6 mm screws (two into the holder, two into the case).
 The case build step (`fitCase` in `v0/case.ts`) holds the case parts, the diffusers, and the ten heat-set inserts. The case screws belong to the top assembly.
@@ -165,7 +165,7 @@ Panda rev A contains a populated PCB and a separately fitted AS01508MS-SC14-WP s
 USB-C rev A contains a populated PCB, 13 generic signal pins, and four Mill-Max 9022 ground pins. Signal pins use a simple straight envelope and are cut to fit. Pins have separate project links and BOM quantities. Its PCB snapshot excludes J3; use `--keep-geometry` when refreshing its schematic.
 USB-C rev B has the same posts at the same J3 positions. Its export leaves out the J3 model: `bun run kicad ../kicad/usb-c --exclude J3`. The model moves the export into the rev A board datum, so compute uses one placement for both.
 USB-C rev A is the build step `v0-usb-c`: the PCBA `v0-usb-c-pcba` with the soldered pins. Rev B is `v0-usb-c-rev-b` with `v0-usb-c-pcba-rev-b`. Both use the spacer `v0-usb-c-spacer`.
-The GNSS antenna board (`antenna/rev-a`) is the build step `v0-gnss`: the PCBA `v0-antenna` (board and U.FL connector J1) and the Bat Wireless BWGNSCNX25-25W4 patch, soldered on by hand. The model splits the KiCad export: solids above the board top are the patch. Four printed spacers `v0-antenna-spacer` (`antenna/spacer`) hold the board above the Dragon.
+The GNSS antenna board (`antenna/rev-a`) is the build step `v0-gnss`: the PCBA `v0-antenna` (board and U.FL connector J1) and the Bat Wireless BWGNSCNX25-25W4 patch, soldered on by hand. The model splits the KiCad export: solids above the board top are the patch. Five printed spacers `v0-antenna-spacer` (`antenna/spacer`) hold the board above the Dragon (four 3.5 mm press-fit spacers at H1, H2, H4, H5 and one flat spacer at H6; H3 stays empty). Two M2 × 10 mm heatsink screws through H5 and H6 fix the board to the compute module.
 The fan cable plug contains one Molex 51021-0400 housing and four 50079-8100 contacts. The housing uses the manufacturer STEP model; crimped contact details are simplified from the manufacturer drawing.
 
 ## KiCad revisions

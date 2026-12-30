@@ -38,10 +38,19 @@ function pandaRevA() {
 
 /** `panda` returns the HAT board in the installed v0 frame (default: rev B).
  * `usbC` returns the USB-C board with its posts in the saved USB-C datum (default: rev B).
- * `step` names the build step of the module; the robotics module has none. */
-function construct(selected?: string, stockPorts = false, panda: () => AnyShape = pandaRevB, usbC: () => AnyShape = () => external_usb_c_rev_b("board"), step: { id: string; name: string } | null = computeStep) {
+ * `step` names the build step of the module; the robotics module has none.
+ * `dragonScrew` sets the length and head seat of the two Dragon-side heatsink screws (v0 runs M2 x 10 mm through the antenna board). */
+function construct(
+  selected?: string,
+  stockPorts = false,
+  panda: () => AnyShape = pandaRevB,
+  usbC: () => AnyShape = () => external_usb_c_rev_b("board"),
+  step: { id: string; name: string } | null = computeStep,
+  dragonScrew = { length: 6, seat: 44.815584821160364 },
+) {
   using fastener6 = screw({ diameter: 2, length: 6, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using fastener6Up = placed(fastener6, { position: [0, 0, 0], quaternion: [1, 0, 0, 0] })
+  using dragonFastener = screw({ diameter: 2, length: dragonScrew.length, head: 'domed', headDiameter: 3.5, headHeight: 1.1 })
   using s1074 = stockPorts ? withFactoryPorts() : external_dragon("G00015")
   using s1075 = placed(s1074, {"position": [3.8, 0.4417689759006907, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
   using s1077 = panda()
@@ -203,8 +212,8 @@ function construct(selected?: string, stockPorts = false, panda: () => AnyShape 
   using s1228 = placed(s1227, {"position": [35.10000000000001, 4.4417689759008345, 43.21558482116036], "quaternion": [0.7071067811865476, -0.7071067811865475, 0.0, 0.0]})
   using s1235 = placed(fastener6Up, {"position": [19.0112, -24.52203102409931, 29.579384821160364], "quaternion": [6.123233995736766e-17, 0.0, 1.0, -0.0]})
   using s1242 = placed(fastener6Up, {"position": [-30.1812, 15.899068975900692, 29.579384821160364], "quaternion": [6.123233995736766e-17, 0.0, 1.0, -0.0]})
-  using s1249 = placed(fastener6Up, {"position": [19.0112, -24.52203102409931, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
-  using s1256 = placed(fastener6Up, {"position": [-30.1812, 15.899068975900692, 44.815584821160364], "quaternion": [1.0, 0.0, 0.0, 0.0]})
+  using s1249 = placed(dragonFastener, {"position": [19.0112, -24.52203102409931, dragonScrew.seat], "quaternion": [0.0, 0.0, 0.0, 1.0]})
+  using s1256 = placed(dragonFastener, {"position": [-30.1812, 15.899068975900692, dragonScrew.seat], "quaternion": [0.0, 0.0, 0.0, 1.0]})
   using s1257 = cylinder(2.5, 1.5, [19.0112, 24.5638, 1.2])
   using s1258 = cylinder(1.3, 1.5, [19.0112, 24.5638, 1.2])
   using s1259 = cut(s1257, s1258)
@@ -263,4 +272,6 @@ export function part(name: string) { return oriented(name) }
 export function roboticsCompute() { return construct(undefined, true, pandaRevA, undefined, null) }
 
 /** Compute module in the unrotated v0 mounting datum. */
-export function installedCompute(selected?: string) { return construct(selected) }
+export function installedCompute(selected?: string, dragonScrew = { length: 6, seat: 44.815584821160364 }) {
+  return construct(selected, false, pandaRevB, () => external_usb_c_rev_b("board"), computeStep, dragonScrew)
+}

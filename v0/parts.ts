@@ -11,7 +11,7 @@ import { component as external_cam_rev_b } from "../cam/rev-b/model.ts"
 import { component as external_lens_road } from "../lens-4.6mm-ir/model.ts"
 import { component as external_lens_wide } from "../lens-wide-1.7mm-ir/model.ts"
 import { component as external_lens_driver } from "../lens-cabin-1.7mm/model.ts"
-import { component as cam1Flex } from "../cam1-flex/rev-a/model.ts"
+import { component as cam1Flex } from "../cam1-flex/rev-b/model.ts"
 import { component as cam23Flex } from "../cam23-flex/rev-b/model.ts"
 import { screwSeat } from "./antenna.ts"
 await init()
