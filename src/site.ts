@@ -225,6 +225,7 @@ button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke
 .sidebar-footer { padding: 11px 10px; border-top: 1px solid var(--line); background: #111317; }
 .export-row { display: flex; gap: 5px; }
 .export-row button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1; height: 30px; background: #1d2026; border: 1px solid #343a44; border-radius: 6px; color: #c5d1e4; font-size: 10px; font-weight: 500; }
+.export-row button:disabled { opacity: .55; }
 .export-row button svg { width: 12px; height: 12px; }
 .export-row button:hover:not(:disabled) { background: #373c45; border-color: #687286; color: #eef0f5; }
 .made-with { margin-top: 10px; text-align: center; color: #9299a5; font-size: 10px; }
