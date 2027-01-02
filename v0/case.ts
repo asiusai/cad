@@ -748,14 +748,13 @@ export default function build(selected?: string) {
   using H5ScrewRelief = heatsinkScrewRelief()
   using s1075 = cut(LidRelieved, PatchRelief, H5ScrewRelief)
   using LidFinished = clean(s1075)
-  // Front-tip locks hold the lower edge of the road-camera plate against the bottom underside wall.
-  using TipLockHooks = tipLocks('hook')
-  using TipLockCatchesRaw = tipLocks('catch')
-  using TipLockCatches = common(TipLockCatchesRaw, Exterior)
-  using s1074 = union([LidFinished, TipLockHooks])
+  // Solid rigid detent lugs on the lid click into recessed bottom side-wall pockets along the lens insertion axis.
+  using TipLockSnaps = tipLocks('snap')
+  using TipLockPockets = tipLocks('pocket')
+  using s1074 = union([LidFinished, TipLockSnaps])
   using LidClipped = clean(s1074)
   using BottomChanged = bottom(BottomLighting)
-  using s1076 = union([BottomChanged, TipLockCatches])
+  using s1076 = cut(BottomChanged, TipLockPockets)
   using BottomClipped = clean(s1076)
   const parts = {
     "Extrude105_left_led": item(colorShape(DiffuserRoad, greenDiffuser), caseItems.diffuser),
@@ -770,18 +769,19 @@ export default function build(selected?: string) {
   return assembly(parts)
 }
 
-// Rigid 45-degree slide-down front-tip locks in both open nose corners (clear of Road and Wide cameras at |X| <= 37.2).
+// Solid rigid detent front locks along both open inner side walls (clear of Road and Wide cameras at |X| <= 37.2).
 // Local frame: X = case X, Y = TipU (seam offset s, road face positive; -s is +Z_print for Case top at X118),
 // Z = TipW (outward normal of the bottom underside wall; -Z is height up from the underside outer face).
-// Lowering the lid straight down (-Z_cad) moves along (-0.47, -0.88) in (s, -w), steeper than the 45-degree catch ramp,
-// so the rigid lid hook drops freely past the bottom catch block and seats 0.14 mm behind its 4.5 mm diagonal face.
-// Once the four top M2 screws clamp Z, any outward pull or pivot drives directly into the solid bottom catch block.
-// Every face on Case top is 0 or 45 degrees (zero supports, zero flexing across Z layers).
+// Each lid side carries one solid monolithic gusseted lug (3.5 mm base, 6.0 mm wide, zero bridges or thin clips)
+// with a 0.45 mm outward detent bump (22-deg lead-in, 40-deg retention ramp) centered at nw = 19.0 mm.
+// Sliding the lid straight along the lens axis (-TipU) gently flexes Case bottom's 2.0 mm side walls outward by 0.45 mm
+// (~0.5% in-plane strain) until both lugs click into 0.65 mm recessed side-wall pockets (1.35 mm unbroken outer wall left)
+// with 0.20 mm relaxed clearance (zero creep) and 0.18 mm axial clearance. Zero supports on Case top and inside both pockets.
 const TipU: [number, number, number] = [0, -0.8829475928589269, 0.4694715627858908]
 const TipSeam: [number, number, number] = [0, -37.57409214917108, 33.40025749352411]
 const TipWallOuter = 11.310745
 export const TipLockSides = [-1, 1]
-export function tipLocks(kind: 'hook' | 'catch', sides = TipLockSides) {
+export function tipLocks(kind: 'snap' | 'pocket', sides = TipLockSides) {
   const w = [0, -TipU[2], TipU[1]]
   const along = TipWallOuter - (w[1]! * TipSeam[1] + w[2]! * TipSeam[2])
   const theta = Math.atan2(TipU[2], TipU[1])
@@ -789,19 +789,28 @@ export function tipLocks(kind: 'hook' | 'catch', sides = TipLockSides) {
     position: [0, TipSeam[1] + along * w[1]!, TipSeam[2] + along * w[2]!] as [number, number, number],
     quaternion: [Math.sin(theta / 2), 0, 0, Math.cos(theta / 2)] as [number, number, number, number],
   }
-  // 2D section in (s, -w): bottom catch ramp is (-w) - s = 10.1; lid hook face is (-w) - s = 10.3 (0.14 mm normal clearance).
-  const profile: [number, number][] = kind === 'catch'
-    ? [[-1.3, 1.5], [-1.3, 7.2], [-2.9, 7.2], [-8.6, 1.5]]
-    : [[-0.5, 7.8], [-2.5, 7.8], [-6.3, 4.0], [-7.9, 4.0], [-7.9, 5.6], [-3.7, 9.8], [-0.5, 9.8]]
-  const solids = sides.map(side => {
-    const [x0, x1] = kind === 'catch'
-      ? (side < 0 ? [-44.2, -38.3] : [38.3, 44.2])
-      : (side < 0 ? [-41.0, -38.4] : [38.4, 41.0])
-    const pts = profile.map(([s, nw]) => [x0, s, -nw] as [number, number, number])
-    const loop = pts.map((p, i) => ({ line: [p, pts[(i + 1) % pts.length]!] as [[number, number, number], [number, number, number]] }))
-    using local = prism([[loop]], [x1 - x0, 0, 0])
+  const extrudeUS = (side: number, profileUS: [number, number][], nw0: number, nw1: number) => {
+    const pts = profileUS.map(([u, s]) => [side * u, s, -nw0] as [number, number, number])
+    const ordered = side < 0 ? [...pts].reverse() : pts
+    const loop = ordered.map((p, i) => ({ line: [p, ordered[(i + 1) % ordered.length]!] as [[number, number, number], [number, number, number]] }))
+    using local = prism([[loop]], [0, 0, -(nw1 - nw0)])
     return placed(local, pose)
-  })
-  try { return union(solids) }
-  finally { solids.forEach(s => s[Symbol.dispose]()) }
+  }
+  const solids: AnyShape[] = []
+  try {
+    for (const side of sides) {
+      if (kind === 'pocket') {
+        // 0.65 mm recess into the 2.0 mm bottom side wall (|X| = 43.5..45.5), 40-deg retention shoulder, 1.35 mm outer wall left.
+        solids.push(extrudeUS(side, [[43.35, -3.08], [44.15, -4.04], [44.15, -6.10], [43.35, -6.90]], 15.0, 23.0))
+      } else {
+        // Monolithic solid gusseted lug (u = 39.80..43.30 base, 1.80 mm solid tip, 40-deg retention ramp to u = 43.95, 22-deg lead-in).
+        const lug: [number, number][] = [
+          [39.80, -0.50], [43.30, -0.50], [43.30, -3.20], [43.95, -3.98],
+          [43.95, -4.38], [43.30, -6.00], [41.50, -6.00], [41.30, -2.50], [39.80, -1.00],
+        ]
+        solids.push(extrudeUS(side, lug, 16.0, 22.0))
+      }
+    }
+    return union(solids)
+  } finally { solids.forEach(s => s[Symbol.dispose]()) }
 }

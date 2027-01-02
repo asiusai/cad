@@ -3,7 +3,7 @@
 // The patch sets the roof rise. The mount-rail ribs of the lid rest on the board.
 // The native PCB is kicad/antenna; this file places its export and sets the case envelope.
 import { init } from 'brepjs'
-import { box, cylinder, compound, placed } from '../src/geometry.ts'
+import { box, cylinder, cone, compound, placed } from '../src/geometry.ts'
 import { assembly } from '../src/assembly.ts'
 import { component as antennaBoard } from '../antenna/rev-a/model.ts'
 import buildSpacer, { params as spacerParams } from '../antenna/spacer/model.ts'
@@ -54,11 +54,11 @@ export const patchRelief = () => {
   return compound([pocket, joint])
 }
 
-/** Relief in the right mount-rail rib for the M2 domed heatsink screw head on top of the antenna board at H5.
- * Opens cleanly into the right mount track floor (Z=50.123), leaving 0.41 mm air below the slide-on mount. H6 already has 2.54 mm of clear air. */
+/** Blind internal relief in the right mount-rail rib for the M2 domed heatsink screw head on top of the antenna board at H5.
+ * Stops 0.45 mm below the right mount track floor (Z=50.124) so the exterior track stays completely closed. H6 already has 2.54 mm of clear air. */
 export const heatsinkScrewRelief = () => {
   const [x, y] = heatsinkHoles[0]!
-  return cylinder(2.2, trackFloor + roofLift - boardTop + 0.2, [x, y, boardTop - 0.1])
+  return cone(2.0, 1.0, trackFloor + roofLift - 0.45 - (boardTop - 0.1), [x, y, boardTop - 0.1])
 }
 
 /** Five printed spacers between the Dragon and the shield board:
